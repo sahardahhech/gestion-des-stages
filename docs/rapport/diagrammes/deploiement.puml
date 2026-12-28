@@ -1,0 +1,26 @@
+@startuml deploiement
+!include style.iuml
+node "Poste utilisateur" as poste {
+  artifact "Navigateur\n(pages SSR et CSR)" as nav
+}
+node "Machine avec Docker (déploiement)" as docker {
+  node "conteneur app\neclipse-temurin:21-jre" as capp {
+    artifact "app.jar\nTomcat intégré, port 8080" as jar
+  }
+  node "conteneur db\nmysql:8.4" as cdb {
+    database "gestion_stages\nport 3306" as mysql
+  }
+  storage "volume\nmysql_data" as volume
+}
+node "Poste de développement (Windows)" as dev {
+  node "Eclipse + Java 21" as ecl {
+    artifact "gestion-stages\nTomcat intégré, port 8080" as app
+  }
+  database "XAMPP : MySQL / MariaDB\nport 3306" as xampp
+}
+nav --> capp : HTTP 8080
+nav --> ecl : HTTP 8080
+capp --> cdb : JDBC 3306\n(réseau Docker)
+cdb --> volume
+ecl --> xampp : JDBC 3306
+@enduml

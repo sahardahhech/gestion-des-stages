@@ -1,0 +1,35 @@
+@startuml cas-utilisation
+!include style.iuml
+left to right direction
+skinparam usecase {
+  BackgroundColor #f4faf4
+  BorderColor #3f7d5a
+}
+actor "Administrateur\npédagogique" as A
+actor "Enseignant\nencadrant" as E
+actor "Étudiant\nstagiaire" as S
+rectangle "Gestion des stages" {
+  usecase "Gérer les étudiants\net les enseignants" as u1
+  usecase "Gérer les entreprises" as u2
+  usecase "Affecter un enseignant\nà un étudiant" as u3
+  usecase "Gérer et consulter les stages,\nvoir les statistiques" as u4
+  usecase "Consulter ses étudiants" as u5
+  usecase "Gérer les réunions" as u6
+  usecase "Ajouter observations\net recommandations" as u7
+  usecase "Valider les étapes" as u8
+  usecase "Consulter son stage\net les observations" as u9
+  usecase "Déclarer son avancement" as u10
+  usecase "Déposer un livrable" as u11
+}
+A --> u1
+A --> u2
+A --> u3
+A --> u4
+E --> u5
+E --> u6
+E --> u7
+E --> u8
+S --> u9
+S --> u10
+S --> u11
+@enduml

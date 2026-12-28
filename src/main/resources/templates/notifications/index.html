@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Notifications</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete">
+    <h1>Notifications</h1>
+    <div class="entete-actions">
+      <form th:unless="${notifications.empty}" th:action="@{/notifications/tout-lire}" method="post">
+        <button class="btn btn-default" type="submit">Tout marquer comme lu</button>
+      </form>
+      <a class="btn btn-primary" th:href="@{/notifications/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Envoyer une notification</a>
+    </div>
+  </header>
+  <section class="carte">
+    <ul class="notifications-liste" th:unless="${notifications.empty}">
+      <li th:each="n : ${notifications}">
+        <!-- formulaire POST : ouvrir une notification la marque comme lue -->
+        <form th:action="@{/notifications/ouvrir}" method="post">
+          <input type="hidden" name="id" th:value="${n.id}"/>
+          <button type="submit" th:class="${n.type.name() + (n.lue ? '' : ' non-lue')}">
+            <span><strong th:text="${n.texte}"></strong>
+              <small th:text="${n.type.libelle + ', ' + #temporals.format(n.date, 'dd/MM/yyyy HH:mm')}"></small></span>
+          </button>
+        </form>
+      </li>
+    </ul>
+    <div th:if="${notifications.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cloche'"></use></svg><p>Aucune notification pour le moment.</p></div></div>
+  </section>
+</div>
+</body>
+</html>

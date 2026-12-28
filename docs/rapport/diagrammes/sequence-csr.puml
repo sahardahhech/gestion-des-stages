@@ -1,0 +1,32 @@
+@startuml sequence-csr
+!include style.iuml
+actor Étudiant as etu
+participant "etudiant.js\n(navigateur)" as js
+participant "CsrfREST\nController" as csrf
+participant "MonStageREST\nController" as rest
+participant "StageREST\nController" as stage
+participant "ISuiviMetier\n(SuiviMetierImpl)" as metier
+participant "IAcces\nMetier" as acces
+participant "INotification\nMetier" as notif
+participant "Avancement\nRepository" as repo
+etu -> js : envoie le formulaire
+js -> csrf : GET /api/csrf
+csrf --> js : jeton
+js -> rest : POST /api/mon-stage/avancements\nJSON + X-CSRF-TOKEN + session
+rest -> rest : @Valid AvancementDTO
+alt données invalides
+  rest --> js : 400 ErreurDTO
+  js --> etu : message d'erreur
+else données valides
+  rest -> metier : ajouterAvancementDTO(dto)
+  metier -> acces : etudiantCourant()
+  acces --> metier : étudiant connecté
+  metier -> repo : save(avancement)
+  metier -> notif : notifierEncadrant()
+  metier --> rest : AvancementDTO
+  rest --> js : 201 AvancementDTO
+  js -> stage : GET /api/stages/{id}/avancements
+  stage --> js : 200 liste JSON
+  js --> etu : liste et courbe mises à jour
+end
+@enduml

@@ -1,0 +1,26 @@
+@startuml deploiement
+title Déploiement : Eclipse/XAMPP et Docker
+node "Poste de développement (Windows)" {
+  node "Eclipse + Java 21" {
+    artifact "gestion-stages\n(Tomcat intégré, port 8080)" as dev
+  }
+  database "XAMPP : MySQL / MariaDB\nport 3306" as xampp
+}
+node "Machine avec Docker" {
+  node "conteneur app (Java 21)" {
+    artifact "app.jar" as jar
+  }
+  node "conteneur db" {
+    database "MySQL 8.4" as mysql
+  }
+  storage "volume mysql_data" as volume
+}
+node "Poste utilisateur" {
+  artifact "Navigateur\n(pages SSR et CSR)" as nav
+}
+dev --> xampp : JDBC
+nav --> dev : HTTP 8080
+nav --> jar : HTTP 8080
+jar --> mysql : JDBC 3306 (réseau Docker)
+mysql --> volume
+@enduml

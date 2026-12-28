@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Recherche</title>
+</head>
+<body>
+<div layout:fragment="content">
+<header class="entete"><div><h1 th:text="${motCle.isBlank()} ? 'Recherche' : 'Résultats pour « ' + ${motCle} + ' »'">Résultats</h1>
+    <p th:text="${motCle.isBlank()} ? 'Écrivez un mot dans la barre de recherche.' : ${#lists.size(resultats)} + ' trouvé(s)'"></p></div></header>
+  <section class="carte" th:unless="${motCle.isBlank()}">
+    <ul class="resultats" th:unless="${resultats.empty}">
+      <li th:each="r : ${resultats}"><a th:href="@{${r.lien}}">
+        <span><strong th:text="${r.titre}"></strong><small th:text="${r.detail}"></small></span><em th:text="${r.type}"></em></a></li>
+    </ul>
+    <p class="discret" th:if="${resultats.empty}">Aucun résultat. Vérifiez l'orthographe ou essayez un seul mot.</p>
+  </section>
+</div>
+</body>
+</html>

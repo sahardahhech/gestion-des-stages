@@ -1,0 +1,10 @@
+target/
+bin/
+.git/
+.kiro/
+.settings/
+.project
+.classpath
+.env
+docs/
+frontend-react/

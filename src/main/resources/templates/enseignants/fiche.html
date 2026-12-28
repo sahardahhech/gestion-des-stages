@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche enseignant</title>
+</head>
+<body>
+<div layout:fragment="content">
+<header class="entete">
+    <div>
+      <h1 th:text="${enseignant.nomComplet}"></h1>
+      <p><span th:text="${enseignant.grade}"></span>, <span th:text="${enseignant.specialite}"></span>, <span th:text="${enseignant.email}"></span></p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-default" th:href="@{/notifications/form(destinataire=${'personne-' + enseignant.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cloche'"></use></svg>Notifier</a>
+      <a class="btn btn-default" th:href="@{/messages/index(conversation=${'personne-' + enseignant.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#message'"></use></svg>Écrire</a>
+      <a class="btn btn-primary" th:href="@{/enseignants/edit(id=${enseignant.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#modifier'"></use></svg>Modifier</a></div>
+  </header>
+
+  <section class="carte">
+    <h2>Étudiants encadrés</h2>
+    <ul class="resultats" th:unless="${enseignant.etudiants.empty}">
+      <li th:each="e : ${enseignant.etudiants}"><a th:href="@{/etudiants/fiche(id=${e.id})}">
+        <span><strong th:text="${e.nomComplet}"></strong>
+          <small th:text="${e.stage != null ? e.stage.sujet + ', ' + e.stage.entreprise.raisonSociale : 'Pas encore de stage'}"></small></span>
+        <em class="pastille" th:if="${e.stage != null}" th:classappend="${e.stage.statut.name()}" th:text="${e.stage.statut.libelle}"></em></a></li>
+    </ul>
+    <p class="discret" th:if="${enseignant.etudiants.empty}">Aucun étudiant affecté. L'affectation se fait dans la fiche de l'étudiant.</p>
+  </section>
+</div>
+</body>
+</html>

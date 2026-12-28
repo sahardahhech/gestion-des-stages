@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Espace étudiant - Parcours</title>
+<link rel="stylesheet" href="../css/bootstrap.min.css"/>
+<link rel="stylesheet" href="../css/mon_style.css"/>
+<link rel="icon" type="image/svg+xml" href="../img/logo.svg"/>
+<link rel="expect" href="#contenu" blocking="render"/>
+</head>
+<body class="application">
+<header class="barre">
+  <a class="marque" href="../accueil">
+    <img src="../img/logo.svg" alt="" width="26" height="26"/>
+    <span>Parcours</span>
+  </a>
+  <nav class="menu" aria-label="Menu principal">
+    <a href="../accueil"><span>Accueil</span></a>
+    <a href="../suivi/mon-stage"><span>Mon stage</span></a>
+    <a href="../avancements/form"><span>Avancement</span></a>
+    <a href="../livrables/form"><span>Livrable</span></a>
+    <a href="../messages/index"><span>Messages</span></a>
+    <a href="etudiant"><span>Mon espace</span></a>
+  </nav>
+  <div class="compte">
+    <span class="avatar"></span>
+    <span class="compte-nom"><strong></strong><small>Étudiant</small></span>
+    <!-- le jeton CSRF est ajouté par app.js -->
+    <form action="../logout" method="post" data-jeton data-confirmation="Voulez-vous vraiment vous déconnecter ?" data-action="Se déconnecter">
+      <button class="bouton-icone" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><svg class="icone" aria-hidden="true"><use href="../img/icones.svg#sortie"></use></svg></button>
+    </form>
+  </div>
+  <!-- recherche : résultats pendant la saisie (recherche.js), page des résultats avec Entrée -->
+  <form class="barre-recherche" action="../recherche" method="get" role="search">
+    <svg class="icone" aria-hidden="true"><use href="../img/icones.svg#cherche"></use></svg>
+    <input type="search" name="motCle" autocomplete="off" aria-label="Rechercher" placeholder="Rechercher dans mon stage"/>
+  </form>
+</header>
+<main class="contenu" id="contenu">
+  <div id="espace" hidden>
+    <section class="carte presentation">
+      <div>
+        <span id="statut" class="pastille"></span>
+        <h1 id="sujet"></h1>
+        <p id="resume"></p>
+        <p id="description" class="texte"></p>
+      </div>
+      <div class="grand-chiffre"><strong id="pourcentage"></strong><small>du travail réalisé</small></div>
+    </section>
+    <div class="deux-colonnes">
+      <form id="formAvancement" class="carte formulaire">
+        <h2 class="large">Déclarer un avancement</h2>
+        <div class="form-group">
+          <label class="control-label" for="avDate">Date</label>
+          <input class="form-control" type="date" id="avDate" required/>
+        </div>
+        <div class="form-group">
+          <label class="control-label" for="avPourcentage">Avancement total (%)</label>
+          <input class="form-control" type="number" id="avPourcentage" min="0" max="100" required/>
+        </div>
+        <div class="form-group large">
+          <label class="control-label" for="avDescription">Travail réalisé</label>
+          <textarea class="form-control" id="avDescription" rows="3" maxlength="1000" required></textarea>
+        </div>
+        <div class="formulaire-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+      </form>
+      <form id="formLivrable" class="carte formulaire">
+        <h2 class="large">Déposer un livrable</h2>
+        <div class="form-group">
+          <label class="control-label" for="liTitre">Titre</label>
+          <input class="form-control" type="text" id="liTitre" maxlength="100" required/>
+        </div>
+        <div class="form-group">
+          <label class="control-label" for="liLien">Lien (http:// ou https://)</label>
+          <input class="form-control" type="url" id="liLien" maxlength="500" required/>
+        </div>
+        <div class="form-group large">
+          <label class="control-label" for="liDescription">Description (facultatif)</label>
+          <textarea class="form-control" id="liDescription" rows="3" maxlength="1000"></textarea>
+        </div>
+        <div class="formulaire-actions"><button class="btn btn-primary" type="submit">Déposer</button></div>
+      </form>
+    </div>
+    <!-- calendrier rempli par bureau.js -->
+    <section class="carte"><div class="grand-calendrier" data-calendrier="en-cours"></div></section>
+    <div class="deux-colonnes">
+    <section class="carte">
+      <h2>Mes avancements</h2>
+      <div id="courbe" class="courbe" data-courbe></div>
+      <div id="avancements"></div>
+    </section>
+    <section class="carte">
+      <h2>Observations de mon encadrant</h2>
+      <div id="observations"></div>
+    </section>
+    </div>
+    <section class="carte">
+      <h2>Mes livrables</h2>
+      <div id="livrables"></div>
+    </section>
+  </div>
+</main>
+<dialog id="confirmation" class="fenetre" aria-labelledby="confirmation-texte">
+  <p id="confirmation-texte"></p>
+  <div class="fenetre-actions">
+    <button class="btn btn-default" type="button" data-reponse="non">Annuler</button>
+    <button class="btn btn-danger" type="button" data-reponse="oui">Confirmer</button>
+  </div>
+</dialog>
+<script src="js/app.js"></script>
+<script src="../js/interface.js"></script>
+<script src="../js/recherche.js"></script>
+<script src="../js/notifications.js"></script>
+<script src="../js/graphiques.js"></script>
+<script src="../js/bureau.js"></script>
+<script src="js/etudiant.js"></script>
+</body>
+</html>

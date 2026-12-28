@@ -1,0 +1,34 @@
+@startuml sequence-ssr
+!include style.iuml
+actor Administrateur as admin
+participant Navigateur as nav
+participant StageController as ctl
+participant "IStageMetier\n(StageMetierImpl)" as metier
+participant "INotification\nMetier" as notif
+participant StageRepository as repo
+database MySQL as bd
+admin -> nav : remplit le formulaire
+nav -> ctl : POST /stages/save (jeton CSRF)
+ctl -> ctl : @Valid Stage\n+ BindingResult
+alt champ invalide
+  ctl --> nav : stages/form avec les erreurs
+else champs valides
+  ctl -> metier : creer(stage)
+  metier -> metier : verifierDates()
+  metier -> repo : existsByEtudiantId(id)
+  repo -> bd : SELECT
+  alt étudiant déjà en stage
+    metier --> ctl : ConflitException
+    ctl --> nav : stages/form avec le message
+  else règle respectée
+    metier -> metier : ajouterEtapesParDefaut()
+    metier -> repo : save(stage)
+    repo -> bd : INSERT stage et étapes
+    metier -> notif : notifierEtudiant(), notifierEncadrant()
+    metier --> ctl : stage
+    ctl --> nav : redirection vers /stages/index
+    nav -> ctl : GET /stages/index
+    ctl --> nav : page HTML complète
+  end
+end
+@enduml

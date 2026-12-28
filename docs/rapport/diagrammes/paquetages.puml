@@ -1,0 +1,42 @@
+@startuml paquetages
+!include style.iuml
+skinparam packageStyle folder
+package "spring.stages (configuration)" as racine {
+  class "GestionStagesApplication\nSecurityConfig\nWebMVCConfig\nDonneesDemo" as conf
+  hide conf members
+  hide conf circle
+}
+package "controller" as controller {
+  class "XxxController (SSR)\nXxxRESTController (API)" as ctl
+}
+package "metier" as metier {
+  class "IXxxMetier\nXxxMetierImpl" as met
+}
+package "repository" as repository {
+  class "XxxRepository" as rep
+}
+package "model" as model {
+  class "Entités JPA\net énumérations" as ent
+}
+package "dto" as dto {
+  class "XxxDTO" as d
+}
+package "exception" as exception {
+  class "Exceptions métier\net gestion des erreurs" as exc
+}
+hide members
+hide circle
+racine ..> metier : données de démo
+controller ..> metier : interfaces\nseulement
+controller ..> dto : API
+controller ..> model : SSR
+metier ..> repository
+metier ..> dto : conversion
+metier ..> model
+metier ..> exception : lève
+controller ..> exception
+repository ..> model
+exception ..> dto : ErreurDTO
+racine ..> exception
+racine ..> repository : rôles
+@enduml

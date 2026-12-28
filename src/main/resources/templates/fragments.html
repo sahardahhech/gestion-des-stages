@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- liste des stages du tableau de bord ; bureau.js affiche à côté le stage choisi -->
+<ul class="liste-stages" th:fragment="listeStages(stages)">
+  <li th:each="s : ${stages}" th:if="${s != null}">
+    <a th:href="@{/suivi/stage(id=${s.id})}" th:class="${s.statut.name()}"
+       th:attr="data-stage=${s.id}, data-restants=${s.joursRestants}" th:with="fait=${s.avancements.empty ? 0 : s.avancements[0].pourcentage}">
+      <!-- anneau : dernier avancement déclaré par l'étudiant -->
+      <svg class="anneau" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="20"/>
+        <circle class="fait" th:if="${fait > 0}" cx="23" cy="23" r="20" pathLength="100" th:attr="stroke-dasharray=${fait + ' 100'}"/>
+        <text x="23" y="27.5" th:text="${fait}"></text></svg>
+      <span><strong th:text="${s.etudiant.nomComplet}"></strong><small th:text="${s.sujet}"></small></span>
+    </a>
+  </li>
+</ul>
+
+<!-- étudiants d'un enseignant, un panneau chacun -->
+<ul class="mes-etudiants" th:fragment="mesEtudiants(etudiants)">
+  <li class="carte" th:each="e : ${etudiants}">
+    <div class="personne"><span class="avatar" th:text="${#strings.substring(e.prenom, 0, 1) + #strings.substring(e.nom, 0, 1)}"></span>
+      <span><strong th:text="${e.nomComplet}"></strong><small th:text="${e.email}"></small></span></div>
+    <th:block th:if="${e.stage != null}" th:with="avancements=${e.stage.avancements}">
+      <h2 th:text="${e.stage.sujet}"></h2>
+      <div class="grand-chiffre"><strong th:text="${(avancements.empty ? 0 : avancements[0].pourcentage) + ' %'}"></strong>
+        <small th:text="'réalisé, ' + ${e.stage.joursRestants > 0 ? e.stage.joursRestants + ' jours restants' : 'période terminée'}"></small></div>
+      <div class="mini-frise" aria-hidden="true"><i th:each="x : ${e.stage.etapes}" th:class="${x.statut.name()}"></i></div>
+      <a class="btn btn-default" th:href="@{/suivi/stage(id=${e.stage.id})}">Suivre le stage</a>
+    </th:block>
+    <p class="discret" th:if="${e.stage == null}">Pas encore de stage.</p>
+  </li>
+</ul>
+
+<!-- présentation d'un stage : sujet, avancement, courbe et étapes -->
+<section class="carte" th:fragment="presentation(stage, avancements, etapes, actions)" th:attr="data-stage=${stage.id}">
+  <div class="presentation">
+    <div>
+      <span class="pastille" th:classappend="${stage.statut.name()}" th:text="${stage.statut.libelle}"></span>
+      <h1 th:text="${stage.sujet}">Sujet</h1>
+      <p><span th:text="${stage.entreprise.raisonSociale}"></span>, du <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}"></span>
+         au <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span></p>
+      <!-- première étape qui n'est pas encore validée -->
+      <p th:with="prochaine=${etapes.^[statut.name() != 'VALIDEE']}">
+        <th:block th:if="${prochaine != null}">Prochaine étape : <strong th:text="${prochaine.libelle}"></strong><span
+          th:if="${prochaine.echeance != null}" th:text="', avant le ' + ${#temporals.format(prochaine.echeance, 'dd/MM/yyyy')}"></span></th:block>
+        <strong th:if="${prochaine == null}">Toutes les étapes sont validées.</strong>
+      </p>
+      <div class="entete-actions" th:if="${actions}"><a class="btn btn-primary" th:href="@{/avancements/form}">Déclarer un avancement</a>
+        <a class="btn btn-default" th:href="@{/livrables/form}">Déposer un livrable</a></div>
+    </div>
+    <div>
+      <div class="grand-chiffre"><strong><span data-compteur th:text="${avancements.empty ? 0 : avancements[0].pourcentage}">0</span> %</strong>
+        <small>du travail réalisé</small></div>
+      <div class="reperes">
+        <div><strong data-compteur th:text="${stage.joursRestants}">0</strong><small th:text="'jours restants sur ' + ${stage.duree}"></small></div>
+        <div><strong><span data-compteur th:text="${stage.tempsEcoule}">0</span> %</strong><small>du temps écoulé</small></div>
+      </div>
+    </div>
+  </div>
+  <!-- courbe d'avancement, dessinée par graphiques.js -->
+  <div class="courbe" th:attr="data-courbe=${stage.id}, data-debut=${stage.dateDebut}, data-fin=${stage.dateFin}"></div>
+  <ol class="frise" id="etapes">
+    <li th:each="x : ${etapes}" th:class="${x.statut.name()}">
+      <strong th:text="${x.libelle}"></strong>
+      <small th:if="${x.dateValidation != null}" th:text="'Validée le ' + ${#temporals.format(x.dateValidation, 'dd/MM/yyyy')}"></small>
+      <small th:if="${x.dateValidation == null and x.echeance != null}" th:text="'Pour le ' + ${#temporals.format(x.echeance, 'dd/MM/yyyy')}"></small>
+      <form sec:authorize="hasRole('ENSEIGNANT')" th:if="${x.statut.name() != 'VALIDEE'}" th:action="@{/etapes/valider}" method="post">
+        <input type="hidden" name="id" th:value="${x.id}"/>
+        <button class="btn btn-default btn-sm" type="submit">Valider</button>
+      </form>
+    </li>
+  </ol>
+  <p class="discret" th:if="${etapes.empty}">Aucune étape.</p>
+</section>
+
+<!-- calendrier rempli par bureau.js : dates du stage donné, ou de tous les stages en cours si stage vaut null -->
+<section class="carte" th:fragment="calendrier(stage, grand)">
+  <div th:class="${grand} ? 'grand-calendrier'" th:attr="data-calendrier=${stage != null ? stage.id : 'en-cours'}"><p class="discret">Chargement…</p></div>
+</section>
+
+<!-- cinq lignes comme une portée de musique, et une note par étape du stage -->
+<svg class="portee" th:fragment="portee" viewBox="0 160 1440 255" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g>
+    <path pathLength="1" d="M-60 298.3C-50 299.3 -20 302.4 0 304.0C20 305.6 40 306.9 60 307.6C80 308.4 100 308.8 120 308.7C140 308.5 160 307.9 180 306.7C200 305.6 220 303.9 240 301.7C260 299.5 280 296.7 300 293.6C320 290.4 340 286.8 360 282.8C380 278.9 400 274.5 420 270.1C440 265.6 460 260.8 480 256.1C500 251.4 520 246.5 540 241.9C560 237.3 580 232.7 600 228.4C620 224.2 640 220.1 660 216.5C680 212.9 700 209.6 720 206.8C740 204.1 760 201.8 780 199.9C800 198.1 820 196.8 840 195.9C860 195.1 880 194.7 900 194.7C920 194.7 940 195.2 960 195.8C980 196.5 1000 197.5 1020 198.6C1040 199.7 1060 201.0 1080 202.3C1100 203.5 1120 204.8 1140 206.0C1160 207.1 1180 208.2 1200 208.9C1220 209.7 1240 210.3 1260 210.6C1280 210.8 1300 210.8 1320 210.5C1340 210.1 1360 209.5 1380 208.5C1400 207.6 1420 206.4 1440 205.0C1460 203.6 1490 201.1 1500 200.3"/>
+    <g class="note"><circle cx="1270" cy="211" r="15"/><text x="1270" y="319">Soutenance</text></g>
+  </g>
+  <g>
+    <path pathLength="1" d="M-60 313.5C-50 314.5 -20 317.6 0 319.2C20 320.8 40 322.2 60 323.1C80 324.0 100 324.5 120 324.5C140 324.6 160 324.2 180 323.3C200 322.4 220 321.0 240 319.2C260 317.3 280 315.0 300 312.2C320 309.5 340 306.3 360 302.9C380 299.5 400 295.6 420 291.7C440 287.8 460 283.6 480 279.5C500 275.4 520 271.1 540 267.0C560 263.0 580 258.9 600 255.2C620 251.5 640 247.9 660 244.7C680 241.6 700 238.7 720 236.2C740 233.8 760 231.7 780 230.1C800 228.4 820 227.2 840 226.3C860 225.4 880 224.9 900 224.7C920 224.4 940 224.6 960 224.8C980 225.0 1000 225.6 1020 226.1C1040 226.6 1060 227.3 1080 227.9C1100 228.4 1120 229.0 1140 229.4C1160 229.8 1180 230.1 1200 230.1C1220 230.1 1240 230.0 1260 229.6C1280 229.2 1300 228.5 1320 227.6C1340 226.8 1360 225.6 1380 224.4C1400 223.1 1420 221.6 1440 220.2C1460 218.7 1490 216.3 1500 215.5"/>
+    <g class="note"><circle cx="1000" cy="226" r="10"/><text x="1000" y="346">Rapport</text></g>
+  </g>
+  <g>
+    <path pathLength="1" d="M-60 328.9C-50 329.8 -20 332.8 0 334.4C20 336.0 40 337.4 60 338.3C80 339.3 100 340.0 120 340.2C140 340.4 160 340.2 180 339.5C200 338.9 220 337.8 240 336.3C260 334.8 280 332.9 300 330.6C320 328.3 340 325.6 360 322.7C380 319.8 400 316.6 420 313.3C440 309.9 460 306.4 480 302.9C500 299.4 520 295.7 540 292.3C560 288.8 580 285.4 600 282.2C620 279.0 640 276.0 660 273.3C680 270.6 700 268.1 720 266.0C740 263.9 760 262.1 780 260.5C800 259.0 820 257.8 840 256.9C860 255.9 880 255.3 900 254.8C920 254.3 940 254.1 960 253.9C980 253.7 1000 253.7 1020 253.6C1040 253.5 1060 253.5 1080 253.3C1100 253.2 1120 253.0 1140 252.6C1160 252.2 1180 251.7 1200 250.9C1220 250.2 1240 249.3 1260 248.2C1280 247.1 1300 245.9 1320 244.5C1340 243.1 1360 241.5 1380 240.0C1400 238.4 1420 236.7 1440 235.2C1460 233.6 1490 231.5 1500 230.7"/>
+    <g class="note"><circle cx="720" cy="266" r="10"/><text x="720" y="363">Réalisation</text></g>
+  </g>
+  <g>
+    <path pathLength="1" d="M-60 344.2C-50 345.1 -20 347.9 0 349.5C20 351.0 40 352.4 60 353.4C80 354.4 100 355.1 120 355.5C140 355.8 160 355.8 180 355.4C200 355.0 220 354.2 240 353.1C260 352.0 280 350.4 300 348.6C320 346.8 340 344.7 360 342.3C380 340.0 400 337.4 420 334.7C440 332.0 460 329.1 480 326.2C500 323.4 520 320.4 540 317.6C560 314.8 580 312.0 600 309.5C620 306.9 640 304.4 660 302.2C680 300.0 700 297.9 720 296.1C740 294.3 760 292.7 780 291.4C800 290.0 820 288.8 840 287.8C860 286.8 880 286.0 900 285.2C920 284.4 940 283.7 960 283.1C980 282.4 1000 281.8 1020 281.0C1040 280.3 1060 279.5 1080 278.6C1100 277.7 1120 276.6 1140 275.5C1160 274.3 1180 272.9 1200 271.4C1220 269.9 1240 268.3 1260 266.5C1280 264.8 1300 262.9 1320 261.0C1340 259.1 1360 257.1 1380 255.3C1400 253.5 1420 251.6 1440 250.0C1460 248.5 1490 246.6 1500 245.9"/>
+    <g class="note"><circle cx="430" cy="333" r="10"/><text x="430" y="391">Conception</text></g>
+  </g>
+  <g>
+    <path pathLength="1" d="M-60 359.5C-50 360.3 -20 362.9 0 364.4C20 365.8 40 367.1 60 368.1C80 369.2 100 370.0 120 370.4C140 370.9 160 371.1 180 370.9C200 370.8 220 370.3 240 369.5C260 368.8 280 367.7 300 366.4C320 365.1 340 363.5 360 361.8C380 360.0 400 358.1 420 356.0C440 354.0 460 351.8 480 349.7C500 347.6 520 345.3 540 343.2C560 341.1 580 339.0 600 337.0C620 335.1 640 333.2 660 331.4C680 329.7 700 328.1 720 326.6C740 325.1 760 323.8 780 322.5C800 321.2 820 320.1 840 318.9C860 317.8 880 316.7 900 315.6C920 314.5 940 313.4 960 312.2C980 311.0 1000 309.7 1020 308.3C1040 306.9 1060 305.3 1080 303.6C1100 301.9 1120 300.0 1140 298.0C1160 296.0 1180 293.8 1200 291.5C1220 289.3 1240 286.9 1260 284.5C1280 282.1 1300 279.5 1320 277.2C1340 274.9 1360 272.5 1380 270.4C1400 268.3 1420 266.3 1440 264.8C1460 263.3 1490 261.8 1500 261.2"/>
+    <g class="note"><circle cx="150" cy="371" r="10"/><text x="150" y="407">Cadrage</text></g>
+  </g>
+</svg>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Tableau de bord</title>
+<script defer="defer" src="../../static/js/graphiques.js" th:src="@{/js/graphiques.js}"></script>
+<script defer="defer" src="../../static/js/bureau.js" th:src="@{/js/bureau.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete"><h1>Bonjour, <span th:text="${@accesMetierImpl.nomCourant()}">Prénom Nom</span></h1></header>
+  <section class="carte" th:if="${stage == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Aucun stage ne vous est encore attribué. L'administration doit d'abord le créer.</p></div></section>
+  <div class="colonnes-suivi" th:if="${stage != null}">
+    <div>
+      <section th:replace="~{fragments :: presentation(${stage}, ${avancements}, ${etapes}, ${true})}"></section>
+      <section th:replace="~{fragments :: calendrier(${stage}, ${true})}"></section>
+    </div>
+    <div>
+      <section class="carte">
+        <h2>Mon encadrant m'a écrit</h2>
+        <div class="remarque" th:each="x : ${observations}" th:classappend="${x.type.name()}">
+          <p class="texte" th:text="${x.contenu}"></p>
+          <small><strong th:text="${x.type.libelle}"></strong>, le <span th:text="${#temporals.format(x.date, 'dd/MM/yyyy')}"></span></small>
+        </div>
+        <div th:if="${observations.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#message'"></use></svg><p>Aucune observation.</p></div></div>
+      </section>
+      <section class="carte">
+        <h2>Prochaines réunions</h2>
+        <ul class="agenda" th:unless="${reunions.empty}">
+          <li th:each="r : ${reunions}">
+            <time><strong th:text="${#temporals.format(r.date, 'dd')}"></strong><span th:text="${#temporals.format(r.date, 'MM/yyyy')}"></span></time>
+            <div><strong th:text="${r.ordreDuJour}"></strong>
+              <small><span th:text="${#temporals.format(r.date, 'HH:mm')}"></span>, <span th:text="${r.lieu}"></span></small></div>
+          </li>
+        </ul>
+        <div th:if="${reunions.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#calendrier'"></use></svg><p>Aucune réunion prévue.</p></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

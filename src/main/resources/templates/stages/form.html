@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche le stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete"><h1 th:text="${stage.id == null} ? 'Nouveau stage' : 'Modifier le stage'">Fiche le stage</h1></header>
+    <form th:action="${stage.id == null} ? @{/stages/save} : @{/stages/update}" method="post" th:object="${stage}" class="carte formulaire">
+      <input type="hidden" th:field="*{id}"/>
+      <div class="form-group">
+        <label class="control-label" for="sujet">Sujet</label>
+        <input class="form-control" type="text" th:field="*{sujet}"/>
+        <span class="text-danger" th:errors="*{sujet}"></span>
+      </div>
+      <div class="form-group large">
+        <label class="control-label" for="description">Description</label>
+        <textarea class="form-control" rows="4" th:field="*{description}"></textarea>
+        <span class="text-danger" th:errors="*{description}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="dateDebut">Date de début</label>
+        <input class="form-control" type="date" th:field="*{dateDebut}"/>
+        <span class="text-danger" th:errors="*{dateDebut}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="dateFin">Date de fin</label>
+        <input class="form-control" type="date" th:field="*{dateFin}"/>
+        <span class="text-danger" th:errors="*{dateFin}"></span>
+      </div>
+      <!-- l'étudiant est choisi à la création seulement -->
+      <div th:if="${stage.id == null}">
+        <div class="form-group">
+          <label class="control-label" for="etudiant.id">Étudiant (sans stage)</label>
+          <select class="form-control" id="etudiant.id" name="etudiant.id">
+            <option value="">Choisir un étudiant</option>
+            <option th:each="o : ${etudiants}" th:value="${o.id}" th:text="${o.nomComplet + ' - ' + o.filiere}"
+                    th:selected="${stage.etudiant != null and o.id == stage.etudiant.id}"></option>
+          </select>
+          <!-- évalué seulement après une saisie refusée -->
+          <div th:if="${#fields.hasErrors('*')}">
+            <span class="text-danger" th:errors="*{etudiant.id}"></span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group" th:unless="${stage.id == null}">
+        <label class="control-label">Étudiant</label>
+        <p class="form-control-static" th:text="${etudiantNom}"></p>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="entreprise.id">Entreprise d'accueil</label>
+        <select class="form-control" id="entreprise.id" name="entreprise.id">
+          <option value="">Choisir une entreprise</option>
+          <option th:each="o : ${entreprises}" th:value="${o.id}" th:text="${o.raisonSociale}"
+                  th:selected="${stage.entreprise != null and o.id == stage.entreprise.id}"></option>
+        </select>
+        <!-- évalué seulement après une saisie refusée -->
+        <div th:if="${#fields.hasErrors('*')}">
+          <span class="text-danger" th:errors="*{entreprise.id}"></span>
+        </div>
+      </div>
+      <div class="form-group" th:unless="${stage.id == null}">
+        <label class="control-label" for="statut">Statut</label>
+        <select class="form-control" th:field="*{statut}">
+          <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"></option>
+        </select>
+        <span class="text-danger" th:errors="*{statut}"></span>
+      </div>
+      <div class="formulaire-actions">
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <a class="btn btn-default" th:href="@{/stages/index}">Annuler</a>
+      </div>
+    </form>
+</div>
+</body>
+</html>

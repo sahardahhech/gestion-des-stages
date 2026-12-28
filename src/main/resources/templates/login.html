@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Connexion - Parcours</title>
+<link rel="stylesheet" type="text/css"
+      href="../static/css/bootstrap.min.css" th:href="@{/css/bootstrap.min.css}"/>
+<link rel="stylesheet" type="text/css"
+      href="../static/css/mon_style.css" th:href="@{/css/mon_style.css}"/>
+<link rel="icon" type="image/svg+xml" href="../static/img/logo.svg" th:href="@{/img/logo.svg}"/>
+<script defer="defer" src="../static/js/connexion.js" th:src="@{/js/connexion.js}"></script>
+</head>
+<body class="connexion">
+  <a class="marque" th:href="@{/}"><img src="../static/img/logo.svg" th:src="@{/img/logo.svg}" alt="" width="28" height="28"/>
+    <span>Parcours</span></a>
+  <svg th:replace="~{fragments :: portee}"></svg>
+  <main>
+    <h1><span>De jour</span> <span>en jour,</span><br/> <span>jusqu'au</span> <span>grand jour</span></h1>
+    <div class="carte">
+      <div class="alert alert-danger" role="alert" th:if="${param.error}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#alerte'"></use></svg><span>Identifiants incorrects ou compte désactivé.</span></div>
+      <div class="alert alert-success" role="status" th:if="${param.logout}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#valide'"></use></svg><span>Vous êtes déconnecté.</span></div>
+      <form th:action="@{/login}" method="post">
+        <div class="form-group">
+          <label class="control-label" for="username">Nom d'utilisateur</label>
+          <input class="form-control" type="text" id="username" name="username"
+                 autocomplete="username" required="required" autofocus="autofocus"/>
+        </div>
+        <div class="form-group">
+          <label class="control-label" for="password">Mot de passe</label>
+          <div class="mot-de-passe">
+            <input class="form-control" type="password" id="password" name="password"
+                   autocomplete="current-password" required="required"/>
+            <button class="bouton-icone" type="button" id="voirMotDePasse" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#oeil'"></use></svg></button>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Se connecter</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

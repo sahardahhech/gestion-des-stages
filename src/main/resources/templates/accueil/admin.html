@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Accueil</title>
+<script defer="defer" src="../../static/js/graphiques.js" th:src="@{/js/graphiques.js}"></script>
+<script defer="defer" src="../../static/js/bureau.js" th:src="@{/js/bureau.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+<header class="entete">
+    <div>
+      <h1>Bonjour, <span th:text="${@accesMetierImpl.nomCourant()}">Prénom Nom</span></h1>
+      <p>Voici les stages en cours et leurs prochaines dates.</p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-default" th:href="@{/notifications/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cloche'"></use></svg>Envoyer une notification</a>
+      <a class="btn btn-primary" th:href="@{/stages/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Nouveau stage</a></div>
+  </header>
+
+  <div class="bureau">
+    <div>
+      <section class="carte">
+        <h2>Stages en cours</h2>
+        <ul th:replace="~{fragments :: listeStages(${stages})}"></ul>
+        <p class="discret" th:if="${stages.empty}">Aucun stage en cours pour le moment.</p>
+        <a class="btn btn-default tous-les-stages" th:href="@{/stages/index}">Tous les stages</a>
+      </section>
+      <section class="carte a-traiter" th:if="${sansStage > 0 or sansEncadrant > 0}">
+        <h2>À traiter</h2>
+        <p th:if="${sansStage > 0}"><span th:text="${sansStage}"></span> étudiant(s) sans stage : <a th:href="@{/stages/form}">créer un stage</a></p>
+        <p th:if="${sansEncadrant > 0}"><span th:text="${sansEncadrant}"></span> étudiant(s) sans encadrant : <a th:href="@{/etudiants/index}">affecter un enseignant</a></p>
+      </section>
+    </div>
+    <div>
+      <!-- stage choisi dans la liste, affiché par bureau.js -->
+      <section class="carte detail" data-detail aria-live="polite" hidden="hidden"></section>
+      <section th:replace="~{fragments :: calendrier(${null}, ${true})}"></section>
+      <!-- fermé au départ : les chiffres apparaissent quand on le demande -->
+      <details class="carte volet">
+        <summary><h2>Statistiques</h2><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#voir'"></use></svg></summary>
+        <p class="resume"><a th:href="@{/stages/index}"><strong th:text="${nbStages}">0</strong> stages</a>
+          <a th:href="@{/etudiants/index}"><strong th:text="${nbEtudiants}">0</strong> étudiants</a>
+          <a th:href="@{/enseignants/index}"><strong th:text="${nbEnseignants}">0</strong> enseignants</a>
+          <a th:href="@{/entreprises/index}"><strong th:text="${nbEntreprises}">0</strong> entreprises</a></p>
+        <div class="cercle" data-graphique="cercle" data-source="statut">
+          <!-- valeurs du serveur, remplacées par le graphique -->
+          <ul class="legende">
+            <li th:each="s : ${parStatut}"><span th:text="${s.libelle}"></span><strong th:text="${s.nombre}"></strong></li>
+          </ul>
+        </div>
+        <a class="btn btn-default" th:href="@{/statistiques/index}">Toutes les statistiques</a>
+      </details>
+    </div>
+  </div>
+</div>
+</body>
+</html>

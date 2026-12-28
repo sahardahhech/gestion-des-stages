@@ -1,0 +1,40 @@
+@startuml paquetages
+title Organisation en paquetages
+package "spring.stages" as racine {
+  class GestionStagesApplication
+  class SecurityConfig
+  class WebMVCConfig
+  class DonneesDemo
+}
+package "controller" as controller {
+  class "XxxController (SSR)" as ssr
+  class "XxxRESTController (API)" as rest
+}
+package "metier" as metier {
+  interface IXxxMetier
+  class XxxMetierImpl
+}
+package "repository" as repository {
+  interface XxxRepository
+}
+package "model" as model {
+  class "Entités JPA et enums" as entites
+}
+package "dto" as dto {
+  class XxxDTO
+}
+package "exception" as exception {
+  class "Exceptions et gestion des erreurs" as erreurs
+}
+ssr ..> IXxxMetier
+rest ..> IXxxMetier
+ssr ..> entites
+rest ..> XxxDTO
+XxxMetierImpl ..|> IXxxMetier
+XxxMetierImpl ..> XxxRepository
+XxxMetierImpl ..> XxxDTO : conversion
+XxxMetierImpl ..> entites
+XxxMetierImpl ..> erreurs : lève
+XxxRepository ..> entites
+DonneesDemo ..> IXxxMetier
+@enduml

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Espace enseignant - Parcours</title>
+<link rel="stylesheet" href="../css/bootstrap.min.css"/>
+<link rel="stylesheet" href="../css/mon_style.css"/>
+<link rel="icon" type="image/svg+xml" href="../img/logo.svg"/>
+<link rel="expect" href="#contenu" blocking="render"/>
+</head>
+<body class="application">
+<header class="barre">
+  <a class="marque" href="../accueil">
+    <img src="../img/logo.svg" alt="" width="26" height="26"/>
+    <span>Parcours</span>
+  </a>
+  <nav class="menu" aria-label="Menu principal">
+    <a href="../accueil"><span>Accueil</span></a>
+    <a href="../suivi/mes-etudiants"><span>Mes étudiants</span></a>
+    <a href="../messages/index"><span>Messages</span></a>
+    <a href="enseignant"><span>Mon espace</span></a>
+  </nav>
+  <div class="compte">
+    <span class="avatar"></span>
+    <span class="compte-nom"><strong></strong><small>Enseignant</small></span>
+    <!-- le jeton CSRF est ajouté par app.js -->
+    <form action="../logout" method="post" data-jeton data-confirmation="Voulez-vous vraiment vous déconnecter ?" data-action="Se déconnecter">
+      <button class="bouton-icone" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><svg class="icone" aria-hidden="true"><use href="../img/icones.svg#sortie"></use></svg></button>
+    </form>
+  </div>
+  <!-- recherche : résultats pendant la saisie (recherche.js), page des résultats avec Entrée -->
+  <form class="barre-recherche" action="../recherche" method="get" role="search">
+    <svg class="icone" aria-hidden="true"><use href="../img/icones.svg#cherche"></use></svg>
+    <input type="search" name="motCle" autocomplete="off" aria-label="Rechercher" placeholder="Rechercher un étudiant, un stage, une société"/>
+  </form>
+</header>
+<main class="contenu" id="contenu">
+  <!-- React construit ici toute la page. Sources : dossier frontend-react -->
+  <div id="racine"></div>
+</main>
+<dialog id="confirmation" class="fenetre" aria-labelledby="confirmation-texte">
+  <p id="confirmation-texte"></p>
+  <div class="fenetre-actions">
+    <button class="btn btn-default" type="button" data-reponse="non">Annuler</button>
+    <button class="btn btn-danger" type="button" data-reponse="oui">Confirmer</button>
+  </div>
+</dialog>
+<script src="js/app.js"></script>
+<script src="../js/interface.js"></script>
+<script src="../js/recherche.js"></script>
+<script src="../js/notifications.js"></script>
+<script src="../js/graphiques.js"></script>
+<script type="module" src="react/espace-enseignant.js"></script>
+</body>
+</html>

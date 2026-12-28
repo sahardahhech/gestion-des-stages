@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche entreprise</title>
+</head>
+<body>
+<div layout:fragment="content">
+<header class="entete">
+    <div>
+      <h1 th:text="${entreprise.raisonSociale}"></h1>
+      <p><span th:text="${entreprise.secteur}"></span></p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-primary" th:href="@{/entreprises/edit(id=${entreprise.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#modifier'"></use></svg>Modifier</a></div>
+  </header>
+
+  <div class="colonnes-suivi">
+    <section class="carte">
+      <h2>Stages dans cette entreprise</h2>
+      <ul class="resultats" th:unless="${entreprise.stages.empty}">
+        <li th:each="s : ${entreprise.stages}"><a th:href="@{/suivi/stage(id=${s.id})}">
+          <span><strong th:text="${s.sujet}"></strong><small th:text="${s.etudiant.nomComplet}"></small></span>
+          <em class="pastille" th:classappend="${s.statut.name()}" th:text="${s.statut.libelle}"></em></a></li>
+      </ul>
+      <p class="discret" th:if="${entreprise.stages.empty}">Aucun stage pour le moment.</p>
+    </section>
+    <section class="carte">
+      <h2>Contact</h2>
+      <dl class="fiche">
+        <dt>Adresse</dt><dd th:text="${entreprise.adresse}"></dd>
+        <dt>Email</dt><dd th:text="${entreprise.email}"></dd>
+        <dt>Téléphone</dt><dd th:text="${entreprise.telephone}"></dd>
+      </dl>
+    </section>
+  </div>
+</div>
+</body>
+</html>

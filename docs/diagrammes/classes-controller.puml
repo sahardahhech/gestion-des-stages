@@ -1,0 +1,90 @@
+@startuml classes-controller
+title Couche contrôleur
+left to right direction
+package "SSR (@Controller)" {
+  class AccueilController
+  class EtudiantController
+  class EnseignantController
+  class EntrepriseController
+  class StageController
+  class StatistiqueController
+  class SuiviController
+  class EtapeController
+  class ReunionController
+  class ObservationController
+  class AvancementController
+  class LivrableController
+  class MessagerieController
+  class NotificationController
+  class RechercheController
+}
+package "API (@RestController)" {
+  class EtudiantRESTController
+  class EnseignantRESTController
+  class EntrepriseRESTController
+  class StageRESTController
+  class SuiviRESTController
+  class MonStageRESTController
+  class StatistiqueRESTController
+  class CsrfRESTController
+  class CompteRESTController
+  class MessagerieRESTController
+  class NotificationRESTController
+  class RechercheRESTController
+  class CalendrierRESTController
+}
+package "metier" {
+  interface IEtudiantMetier
+  interface IEnseignantMetier
+  interface IEntrepriseMetier
+  interface IStageMetier
+  interface ISuiviMetier
+  interface IStatistiqueMetier
+  interface IMessagerieMetier
+  interface INotificationMetier
+  interface IAccesMetier
+  interface IRechercheMetier
+}
+AccueilController ..> IStatistiqueMetier
+AccueilController ..> IEtudiantMetier
+AccueilController ..> IStageMetier
+AccueilController ..> ISuiviMetier
+EtudiantController ..> IEtudiantMetier
+EtudiantController ..> IEnseignantMetier
+EtudiantController ..> ISuiviMetier
+EnseignantController ..> IEnseignantMetier
+EntrepriseController ..> IEntrepriseMetier
+StageController ..> IStageMetier
+StageController ..> IEtudiantMetier
+StageController ..> IEntrepriseMetier
+StatistiqueController ..> IStatistiqueMetier
+SuiviController ..> IEtudiantMetier
+SuiviController ..> IStageMetier
+SuiviController ..> ISuiviMetier
+EtapeController ..> ISuiviMetier
+ReunionController ..> ISuiviMetier
+ReunionController ..> IStageMetier
+ObservationController ..> ISuiviMetier
+ObservationController ..> IStageMetier
+AvancementController ..> ISuiviMetier
+LivrableController ..> ISuiviMetier
+EtudiantRESTController ..> IEtudiantMetier
+EnseignantRESTController ..> IEnseignantMetier
+EntrepriseRESTController ..> IEntrepriseMetier
+StageRESTController ..> IStageMetier
+StageRESTController ..> ISuiviMetier
+SuiviRESTController ..> ISuiviMetier
+SuiviRESTController ..> IEtudiantMetier
+SuiviRESTController ..> IStageMetier
+MonStageRESTController ..> IStageMetier
+MonStageRESTController ..> ISuiviMetier
+StatistiqueRESTController ..> IStatistiqueMetier
+MessagerieController ..> IMessagerieMetier
+NotificationController ..> INotificationMetier
+MessagerieRESTController ..> IMessagerieMetier
+NotificationRESTController ..> INotificationMetier
+CompteRESTController ..> IAccesMetier
+RechercheController ..> IRechercheMetier
+RechercheRESTController ..> IRechercheMetier
+CalendrierRESTController ..> ISuiviMetier
+@enduml

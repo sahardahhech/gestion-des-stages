@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Messages</title>
+<script defer="defer" src="../../static/js/messagerie.js" th:src="@{/js/messagerie.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete"><div><h1>Messages</h1>
+    <p sec:authorize="hasRole('ADMIN')">Vos échanges avec les étudiants et les enseignants.</p>
+    <p sec:authorize="!hasRole('ADMIN')">La conversation d'un stage est visible seulement par l'étudiant et son encadrant.</p></div>
+    <!-- l'administrateur peut écrire à n'importe quel étudiant ou enseignant -->
+    <form class="nouvelle-conversation" sec:authorize="hasRole('ADMIN')" th:action="@{/messages/index}" method="get">
+      <select class="form-control" name="conversation" required="required" aria-label="Destinataire">
+        <option value="">Écrire à</option>
+        <option th:each="p : ${correspondants}" th:value="${'personne-' + p.id}" th:text="${p.nomComplet}"></option>
+      </select>
+      <button class="btn btn-primary" type="submit">Ouvrir</button>
+    </form>
+  </header>
+
+  <section class="carte" th:if="${conversations.empty and conversation == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#message'"></use></svg><p>Aucune conversation. Choisissez une personne pour lui écrire.</p></div></section>
+
+  <div class="messagerie" th:unless="${conversations.empty and conversation == null}">
+    <section class="carte">
+      <h2>Conversations</h2>
+      <ul class="conversations">
+        <li th:each="c : ${conversations}">
+          <a th:href="@{/messages/index(conversation=${c.cle})}" th:attr="aria-current=${conversation != null and c.cle == conversation.cle ? 'true' : null}, data-conversation=${c.cle}">
+            <span class="avatar" th:text="${c.interlocuteur != null ? #strings.substring(c.interlocuteur, 0, 1) : '?'}"></span>
+            <span><strong th:text="${c.interlocuteur ?: 'Encadrant à venir'}"></strong>
+              <small th:text="${c.dernierMessage ?: c.sujet}"></small></span>
+            <b class="compteur" th:hidden="${c.nonLus == 0 or (conversation != null and c.cle == conversation.cle)}" th:text="${c.nonLus}"></b>
+          </a>
+        </li>
+      </ul>
+      <p class="discret" th:if="${conversations.empty}">Aucune conversation pour le moment.</p>
+    </section>
+
+    <section class="carte fil" th:if="${conversation != null}" th:attr="data-fil=${conversation.cle}">
+      <div class="carte-titre"><h2 th:text="${conversation.interlocuteur ?: 'Encadrant à venir'}"></h2>
+        <a th:if="${conversation.lien != null}" th:href="@{${conversation.lien}}" th:text="${conversation.sujet}"></a>
+        <span class="discret" th:if="${conversation.lien == null}" th:text="${conversation.sujet}"></span></div>
+      <ol class="bulles" aria-live="polite">
+        <li th:each="m : ${messages}" th:class="${m.deMoi} ? 'moi'" th:attr="data-id=${m.id}">
+          <p class="texte" th:text="${m.contenu}"></p>
+          <small th:text="${m.auteurNom + ', ' + #temporals.format(m.date, 'dd/MM/yyyy HH:mm')}"></small>
+        </li>
+      </ol>
+      <p class="discret" data-vide th:hidden="${!messages.empty}">Écrivez le premier message.</p>
+      <form class="ecrire" th:if="${conversation.interlocuteur != null}" th:action="@{/messages/envoyer}" method="post">
+        <input type="hidden" name="conversation" th:value="${conversation.cle}"/>
+        <textarea class="form-control" name="contenu" rows="1" maxlength="1000" required="required" placeholder="Votre message" aria-label="Votre message"></textarea>
+        <button class="btn btn-primary" type="submit"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#envoyer'"></use></svg>Envoyer</button>
+      </form>
+      <p class="discret" th:if="${conversation.interlocuteur == null}">Vous pourrez écrire dès que l'administration vous aura affecté un encadrant.</p>
+    </section>
+  </div>
+</div>
+</body>
+</html>

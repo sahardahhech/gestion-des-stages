@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche l’entreprise</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete"><h1 th:text="${entreprise.id == null} ? 'Nouvelle entreprise' : 'Modifier l’entreprise'">Fiche l’entreprise</h1></header>
+    <form th:action="${entreprise.id == null} ? @{/entreprises/save} : @{/entreprises/update}" method="post" th:object="${entreprise}" class="carte formulaire">
+      <input type="hidden" th:field="*{id}"/>
+      <div class="form-group">
+        <label class="control-label" for="raisonSociale">Raison sociale</label>
+        <input class="form-control" type="text" th:field="*{raisonSociale}"/>
+        <span class="text-danger" th:errors="*{raisonSociale}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="secteur">Secteur</label>
+        <input class="form-control" type="text" th:field="*{secteur}"/>
+        <span class="text-danger" th:errors="*{secteur}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="adresse">Adresse</label>
+        <input class="form-control" type="text" th:field="*{adresse}"/>
+        <span class="text-danger" th:errors="*{adresse}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="email">Email</label>
+        <input class="form-control" type="email" th:field="*{email}"/>
+        <span class="text-danger" th:errors="*{email}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="telephone">Téléphone</label>
+        <input class="form-control" type="tel" th:field="*{telephone}"/>
+        <span class="text-danger" th:errors="*{telephone}"></span>
+      </div>
+      <div class="formulaire-actions">
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <a class="btn btn-default" th:href="@{/entreprises/index}">Annuler</a>
+      </div>
+    </form>
+</div>
+</body>
+</html>

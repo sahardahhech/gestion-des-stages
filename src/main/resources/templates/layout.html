@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title layout:title-pattern="$CONTENT_TITLE - $LAYOUT_TITLE">Parcours</title>
+<link rel="stylesheet" type="text/css"
+      href="../static/css/bootstrap.min.css" th:href="@{/css/bootstrap.min.css}"/>
+<link rel="stylesheet" type="text/css"
+      href="../static/css/mon_style.css" th:href="@{/css/mon_style.css}"/>
+<link rel="icon" type="image/svg+xml" href="../static/img/logo.svg" th:href="@{/img/logo.svg}"/>
+<script defer="defer" src="../static/csr/js/app.js" th:src="@{/csr/js/app.js}"></script>
+<link rel="expect" href="#contenu" blocking="render"/>
+<script defer="defer" blocking="render" src="../static/js/interface.js" th:src="@{/js/interface.js}"></script>
+<script defer="defer" src="../static/js/recherche.js" th:src="@{/js/recherche.js}"></script>
+<script defer="defer" src="../static/js/notifications.js" th:src="@{/js/notifications.js}"></script>
+</head>
+<body class="application">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre">
+  <a class="marque" th:href="@{/accueil}">
+    <img src="../static/img/logo.svg" th:src="@{/img/logo.svg}" alt="" width="26" height="26"/>
+    <span>Parcours</span>
+  </a>
+  <nav class="menu" aria-label="Menu principal">
+    <a th:href="@{/accueil}"><span>Accueil</span></a>
+    <!-- menu de l'administrateur -->
+    <th:block sec:authorize="hasRole('ADMIN')">
+      <a th:href="@{/etudiants/index}"><span>Étudiants</span></a>
+      <a th:href="@{/enseignants/index}"><span>Enseignants</span></a>
+      <a th:href="@{/entreprises/index}"><span>Entreprises</span></a>
+      <a th:href="@{/stages/index}"><span>Stages</span></a>
+      <a th:href="@{/messages/index}"><span>Messages</span></a>
+      <a th:href="@{/statistiques/index}"><span>Statistiques</span></a>
+      <a th:href="@{/csr/admin}"><span>Statuts</span></a>
+    </th:block>
+    <!-- menu de l'enseignant -->
+    <th:block sec:authorize="hasRole('ENSEIGNANT')">
+      <a th:href="@{/suivi/mes-etudiants}"><span>Mes étudiants</span></a>
+      <a th:href="@{/messages/index}"><span>Messages</span></a>
+      <a th:href="@{/csr/enseignant}"><span>Mon espace</span></a>
+    </th:block>
+    <!-- menu de l'étudiant -->
+    <th:block sec:authorize="hasRole('ETUDIANT')">
+      <a th:href="@{/suivi/mon-stage}"><span>Mon stage</span></a>
+      <a th:href="@{/avancements/form}"><span>Avancement</span></a>
+      <a th:href="@{/livrables/form}"><span>Livrable</span></a>
+      <a th:href="@{/messages/index}"><span>Messages</span></a>
+      <a th:href="@{/csr/etudiant}"><span>Mon espace</span></a>
+    </th:block>
+  </nav>
+  <!-- la cloche est ajoutée ici par notifications.js -->
+  <div class="compte" sec:authorize="isAuthenticated()">
+    <!-- prénom et nom de la personne connectée, jamais son nom d'utilisateur -->
+    <span class="avatar" th:title="${@accesMetierImpl.nomCourant()}" th:text="${#strings.substring(@accesMetierImpl.nomCourant(), 0, 1)}">A</span>
+    <span class="compte-nom"><strong th:text="${@accesMetierImpl.nomCourant()}">Prénom Nom</strong>
+      <small sec:authorize="hasRole('ENSEIGNANT')">Enseignant</small>
+      <small sec:authorize="hasRole('ETUDIANT')">Étudiant</small></span>
+    <!-- déconnexion : formulaire POST, avec le jeton CSRF ajouté par th:action -->
+    <form th:action="@{/logout}" method="post" data-confirmation="Voulez-vous vraiment vous déconnecter ?" data-action="Se déconnecter">
+      <button class="bouton-icone" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#sortie'"></use></svg></button>
+    </form>
+  </div>
+  <!-- recherche : résultats pendant la saisie (recherche.js), page des résultats avec Entrée -->
+  <form class="barre-recherche" th:action="@{/recherche}" method="get" role="search">
+    <svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cherche'"></use></svg>
+    <input type="search" name="motCle" autocomplete="off" aria-label="Rechercher" th:value="${motCle}" sec:authorize="isAuthenticated()"
+           th:placeholder="${#authorization.expression(&quot;hasRole('ETUDIANT')&quot;)} ? 'Rechercher dans mon stage' : 'Rechercher un étudiant, un stage, une société'"/>
+  </form>
+</header>
+<main class="contenu" id="contenu">
+  <div class="alert alert-success" role="status" th:if="${succes}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#valide'"></use></svg><span th:text="${succes}"></span></div>
+  <div class="alert alert-danger" role="alert" th:if="${erreur}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#alerte'"></use></svg><span th:text="${erreur}"></span></div>
+  <section layout:fragment="content"></section>
+</main>
+
+<!-- fenêtre de confirmation, ouverte par interface.js -->
+<dialog id="confirmation" class="fenetre" aria-labelledby="confirmation-texte">
+  <p id="confirmation-texte"></p>
+  <div class="fenetre-actions">
+    <button class="btn btn-default" type="button" data-reponse="non">Annuler</button>
+    <button class="btn btn-danger" type="button" data-reponse="oui">Confirmer</button>
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Stages</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete">
+    <div>
+      <h1>Stages</h1>
+      <p class="discret"><span th:text="${pageStages.totalElements}">0</span> <span th:text="${motCle.empty} ? 'au total' : 'trouvé(s)'">au total</span></p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-default" th:href="@{/csr/admin}">Vue par statut</a>
+      <a class="btn btn-primary" th:href="@{/stages/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Nouveau stage</a></div>
+  </header>
+
+  <section class="carte carte-tableau">
+  <form class="recherche filtre" th:action="@{/stages/index}" method="get" role="search">
+    <select class="form-control" name="critere" aria-label="Chercher dans">
+      <option value="">Filtrer par</option>
+      <option value="sujet" th:selected="${critere == 'sujet'}">Sujet</option>
+      <option value="societe" th:selected="${critere == 'societe'}">Société</option>
+      <option value="etudiant" th:selected="${critere == 'etudiant'}">Étudiant</option>
+    </select>
+    <div>
+    <svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cherche'"></use></svg>
+    <input class="form-control" type="search" name="motCle" th:value="${motCle}"
+           placeholder="Mot à chercher" aria-label="Mot à chercher"/>
+    </div>
+    <button class="btn btn-default" type="submit">Chercher</button>
+    <a class="btn btn-default" th:href="@{/stages/index}" th:unless="${motCle.empty and critere.empty}">Effacer</a>
+  </form>
+
+  <div class="table-responsive" th:unless="${pageStages.empty}">
+  <table class="table">
+    <thead>
+      <tr><th>Stage</th><th>Étudiant</th><th>Période</th><th>Statut</th><th class="droite">Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${pageStages.content}">
+        <td><strong><a th:href="@{/suivi/stage(id=${p.id})}" th:text="${p.sujet}"></a></strong><br/><small class="discret" th:text="${p.entreprise.raisonSociale}"></small></td>
+        <td><a th:href="@{/etudiants/fiche(id=${p.etudiant.id})}" th:text="${p.etudiant.nomComplet}"></a></td>
+        <td><span th:text="${#temporals.format(p.dateDebut, 'dd/MM/yyyy')}"></span><br/><small class="discret" th:text="'au ' + ${#temporals.format(p.dateFin, 'dd/MM/yyyy')}"></small></td>
+        <td><span class="pastille" th:classappend="${p.statut.name()}" th:text="${p.statut.libelle}"></span></td>
+        <td class="actions">
+          <a class="bouton-icone" th:href="@{/suivi/stage(id=${p.id})}" aria-label="Consulter" title="Consulter"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#voir'"></use></svg></a>
+          <a class="bouton-icone" th:href="@{/stages/edit(id=${p.id})}" aria-label="Modifier" title="Modifier"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#modifier'"></use></svg></a>
+          <form th:action="@{/stages/delete}" method="post" data-confirmation="Supprimer ce stage et tout son suivi ?">
+            <input type="hidden" name="id" th:value="${p.id}"/>
+            <input type="hidden" name="page" th:value="${pageCourante}"/>
+            <input type="hidden" name="critere" th:value="${critere}"/>
+            <input type="hidden" name="motCle" th:value="${motCle}"/>
+            <button class="bouton-icone danger" type="submit" aria-label="Supprimer" title="Supprimer"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#supprimer'"></use></svg></button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div th:if="${pageStages.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Aucun résultat.</p></div></div>
+
+  <!-- navigation entre les pages, le filtre est conservé -->
+  <ul class="nav nav-pills" th:if="${pages.length > 1}">
+    <li th:each="n : ${pages}" th:class="${n == pageCourante} ? 'active' : ''">
+      <a th:text="${n + 1}" th:href="@{/stages/index(page=${n}, critere=${critere}, motCle=${motCle})}"></a>
+    </li>
+  </ul>
+  </section>
+</div>
+</body>
+</html>

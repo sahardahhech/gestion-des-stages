@@ -1,0 +1,77 @@
+@startuml classes-metier
+title Couche métier
+interface IEtudiantMetier
+interface IEnseignantMetier
+interface IEntrepriseMetier
+interface IStageMetier
+interface ISuiviMetier
+interface IStatistiqueMetier
+interface ICompteMetier {
+  +preparerNouveauCompte(saisi, role)
+  +modifierCompte(existant, saisi)
+  +verifierEmail(email, idPersonne)
+  +supprimerEchanges(personne)
+}
+interface IAccesMetier {
+  +etudiantCourant()
+  +enseignantCourant()
+  +nomCourant()
+  +verifierLecture(stage)
+  +verifierEncadrant(stage)
+  +verifierConversation(stage)
+  +verifierConversation(personne)
+}
+interface IMessagerieMetier {
+  +conversations()
+  +messages(cle)
+  +lire(cle)
+  +envoyer(cle, contenu)
+}
+interface IRechercheMetier {
+  +rechercher(motCle)
+  +choisir(motCle, resultats)
+}
+interface INotificationMetier {
+  +notifierEtudiant(stage, type, texte)
+  +notifierEncadrant(stage, type, texte)
+  +notifierAdministrateurs(stage, type, texte)
+  +envoyerInformation(destinataire, texte)
+  +mesNotifications()
+  +lire(id)
+  +compter()
+}
+class EtudiantMetierImpl <<@Service>>
+class EnseignantMetierImpl <<@Service>>
+class EntrepriseMetierImpl <<@Service>>
+class StageMetierImpl <<@Service>>
+class SuiviMetierImpl <<@Service>>
+class StatistiqueMetierImpl <<@Service>>
+class CompteMetierImpl <<@Service>>
+class AccesMetierImpl <<@Service>>
+class MessagerieMetierImpl <<@Service>>
+class NotificationMetierImpl <<@Service>>
+class RechercheMetierImpl <<@Service>>
+EtudiantMetierImpl ..|> IEtudiantMetier
+EnseignantMetierImpl ..|> IEnseignantMetier
+EntrepriseMetierImpl ..|> IEntrepriseMetier
+StageMetierImpl ..|> IStageMetier
+SuiviMetierImpl ..|> ISuiviMetier
+StatistiqueMetierImpl ..|> IStatistiqueMetier
+CompteMetierImpl ..|> ICompteMetier
+AccesMetierImpl ..|> IAccesMetier
+EtudiantMetierImpl ..> ICompteMetier
+EnseignantMetierImpl ..> ICompteMetier
+EtudiantMetierImpl ..> IAccesMetier
+StageMetierImpl ..> IAccesMetier
+SuiviMetierImpl ..> IAccesMetier
+MessagerieMetierImpl ..|> IMessagerieMetier
+NotificationMetierImpl ..|> INotificationMetier
+MessagerieMetierImpl ..> IAccesMetier
+NotificationMetierImpl ..> IAccesMetier
+MessagerieMetierImpl ..> INotificationMetier
+SuiviMetierImpl ..> INotificationMetier
+StageMetierImpl ..> INotificationMetier
+EtudiantMetierImpl ..> INotificationMetier
+RechercheMetierImpl ..|> IRechercheMetier
+RechercheMetierImpl ..> IAccesMetier
+@enduml

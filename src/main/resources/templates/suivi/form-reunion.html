@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Réunion de suivi</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete"><h1>Réunion de suivi</h1></header>
+    <form th:action="${reunion.id == null} ? @{/reunions/save} : @{/reunions/update}" method="post" th:object="${reunion}" class="carte formulaire">
+      <input type="hidden" th:field="*{id}"/>
+      <p>Stage : <strong th:text="${stage.sujet}"></strong>
+         (<span th:text="${stage.etudiant.nomComplet}"></span>)</p>
+      <input type="hidden" name="stageId" th:value="${stage.id}"/>
+      <div class="form-group">
+        <label class="control-label" for="date">Date et heure</label>
+        <input class="form-control" type="datetime-local" th:field="*{date}"/>
+        <span class="text-danger" th:errors="*{date}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="lieu">Lieu</label>
+        <input class="form-control" type="text" th:field="*{lieu}"/>
+        <span class="text-danger" th:errors="*{lieu}"></span>
+      </div>
+      <div class="form-group large">
+        <label class="control-label" for="ordreDuJour">Ordre du jour</label>
+        <textarea class="form-control" rows="4" th:field="*{ordreDuJour}"></textarea>
+        <span class="text-danger" th:errors="*{ordreDuJour}"></span>
+      </div>
+      <div class="form-group large">
+        <label class="control-label" for="compteRendu">Compte rendu (facultatif)</label>
+        <textarea class="form-control" rows="4" th:field="*{compteRendu}"></textarea>
+        <span class="text-danger" th:errors="*{compteRendu}"></span>
+      </div>
+      <div class="formulaire-actions">
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <a class="btn btn-default" th:href="@{/suivi/stage(id=${stage.id})}">Annuler</a>
+      </div>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+@startuml classes-repository
+title Couche repository
+left to right direction
+interface "JpaRepository<T, ID>" as jpa
+interface PersonneRepository {
+  +findByEmailIgnoreCase(email)
+}
+interface EtudiantRepository {
+  +rechercher(critere, motif, pageable)
+  +findByNumeroInscriptionIgnoreCase(numero)
+  +findByUserUsername(username)
+  +findByEncadrantIdOrderByNom(encadrantId)
+  +countByEncadrantId(encadrantId)
+  +countByEncadrantIsNull()
+  +findSansStage()
+}
+interface EnseignantRepository {
+  +findByNomContainingIgnoreCase(motCle, pageable)
+  +findByUserUsername(username)
+}
+interface EntrepriseRepository {
+  +findByRaisonSocialeContainingIgnoreCase(motCle, pageable)
+}
+interface StageRepository {
+  +rechercher(critere, motif, pageable)
+  +findByEtudiantId(etudiantId)
+  +existsByEtudiantId(etudiantId)
+  +countByStatut(statut)
+  +countByEntrepriseId(entrepriseId)
+  +countByEtudiantEncadrantIsNull()
+  +compterParEntreprise()
+  +compterParEnseignant()
+}
+interface "EtapeRepository, ReunionRepository,\nObservationRepository, AvancementRepository,\nLivrableRepository" as suivi {
+  +findByStageIdOrderBy...(stageId)
+}
+interface MessageRepository {
+  +findByStageIdOrderByDateAscIdAsc(stageId)
+  +countByStageIdAndLuFalseAndAuteurUsernameNot(stageId, username)
+  +compterNonLus(username)
+  +findByPersonneIdOrderByDateAscIdAsc(personneId)
+  +nonLusAdministration(personneId, lecteurAdmin)
+  +deleteByAuteurUsername(username)
+}
+interface NotificationRepository {
+  +findTop50ByDestinataireUsernameOrderByDateDescIdDesc(username)
+  +countByDestinataireUsernameAndLueFalse(username)
+  +deleteByDestinataireUsername(username)
+}
+interface UserRepository {
+  +findByRolesRole(role)
+}
+interface RoleRepository
+PersonneRepository --|> jpa
+EtudiantRepository --|> jpa
+EnseignantRepository --|> jpa
+EntrepriseRepository --|> jpa
+StageRepository --|> jpa
+suivi --|> jpa
+MessageRepository --|> jpa
+NotificationRepository --|> jpa
+UserRepository --|> jpa
+RoleRepository --|> jpa
+@enduml

@@ -1,0 +1,28 @@
+@startuml sequence-csr
+title CSR : l'étudiant déclare un avancement
+actor Étudiant as etu
+participant "espace-etudiant.html\n(etudiant.js)" as js
+participant CsrfRESTController as csrf
+participant MonStageRESTController as rest
+participant "ISuiviMetier\n(SuiviMetierImpl)" as metier
+participant IAccesMetier as acces
+participant AvancementRepository as repo
+etu -> js : remplit et envoie le formulaire
+js -> csrf : GET /api/csrf
+csrf --> js : jeton
+js -> rest : POST /api/mon-stage/avancements\nJSON + X-CSRF-TOKEN + session
+rest -> rest : @Valid AvancementDTO
+alt données invalides
+  rest --> js : 400 ErreurDTO
+  js --> etu : message d'erreur
+else données valides
+  rest -> metier : ajouterAvancementDTO(dto)
+  metier -> acces : etudiantCourant()
+  acces --> metier : étudiant connecté
+  metier -> repo : save(avancement)
+  metier --> rest : AvancementDTO
+  rest --> js : 201 AvancementDTO
+  js -> js : recharge le tableau (textContent)
+  js --> etu : tableau mis à jour
+end
+@enduml

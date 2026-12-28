@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Statistiques</title>
+<script defer="defer" src="../../static/js/graphiques.js" th:src="@{/js/graphiques.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete">
+    <div>
+      <h1>Statistiques</h1>
+      <p>Les graphiques se mettent à jour tout seuls.</p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-default" th:href="@{/csr/admin}">Changer un statut</a></div>
+  </header>
+
+  <section class="carte">
+    <h2>Stages par statut</h2>
+    <div class="cercle" data-graphique="cercle" data-source="statut">
+      <!-- valeurs du serveur, remplacées par le graphique -->
+      <ul class="legende">
+        <li th:each="s : ${parStatut}"><span th:text="${s.libelle}"></span><strong th:text="${s.nombre}"></strong></li>
+      </ul>
+    </div>
+  </section>
+  <div class="deux-colonnes">
+  <section class="carte">
+    <h2>Stages par entreprise</h2>
+    <ul class="legende">
+      <li><i class="part-0"></i>En attente</li>
+      <li><i class="part-1"></i>En cours</li>
+      <li><i class="part-2"></i>Terminé</li>
+    </ul>
+    <div data-graphique="points" data-source="entreprise">
+      <!-- valeurs du serveur, remplacées par le graphique -->
+      <ul class="legende">
+        <li th:each="s : ${parEntreprise}"><span th:text="${s.libelle}"></span><strong th:text="${s.nombre}"></strong></li>
+      </ul>
+    </div>
+  </section>
+  <section class="carte">
+    <h2>Stages par enseignant encadrant</h2>
+    <ul class="legende">
+      <li><i class="part-0"></i>En attente</li>
+      <li><i class="part-1"></i>En cours</li>
+      <li><i class="part-2"></i>Terminé</li>
+    </ul>
+    <div data-graphique="points" data-source="enseignant">
+      <!-- valeurs du serveur, remplacées par le graphique -->
+      <ul class="legende">
+        <li th:each="s : ${parEnseignant}"><span th:text="${s.libelle}"></span><strong th:text="${s.nombre}"></strong></li>
+      </ul>
+    </div>
+  </section>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Enseignants</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete">
+    <div>
+      <h1>Enseignants</h1>
+      <p class="discret"><span th:text="${pageEnseignants.totalElements}">0</span> au total</p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-primary" th:href="@{/enseignants/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Nouvel enseignant</a></div>
+  </header>
+
+  <section class="carte carte-tableau">
+  <form class="recherche" th:action="@{/enseignants/index}" method="get" role="search">
+    <svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cherche'"></use></svg>
+    <input class="form-control" type="search" name="motCle" th:value="${motCle}"
+           placeholder="Rechercher par nom" aria-label="Rechercher par nom"/>
+    <button class="btn btn-default" type="submit">Chercher</button>
+  </form>
+
+  <div class="table-responsive" th:unless="${pageEnseignants.empty}">
+  <table class="table">
+    <thead>
+      <tr><th>Enseignant</th><th>Spécialité</th><th>Grade</th><th>Compte</th><th class="droite">Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${pageEnseignants.content}">
+        <td><div class="personne"><span class="avatar" th:text="${#strings.substring(p.prenom, 0, 1) + #strings.substring(p.nom, 0, 1)}"></span>
+          <span><strong><a th:href="@{/enseignants/fiche(id=${p.id})}" th:text="${p.nomComplet}"></a></strong><small th:text="${p.email}"></small></span></div></td>
+        <td th:text="${p.specialite}"></td>
+        <td th:text="${p.grade}"></td>
+        <td><span class="pastille" th:classappend="${p.user.actived} ? 'ACTIF' : 'INACTIF'" th:text="${p.user.actived} ? 'Actif' : 'Désactivé'"></span></td>
+        <td class="actions">
+          <a class="bouton-icone" th:href="@{/enseignants/edit(id=${p.id})}" aria-label="Modifier" title="Modifier"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#modifier'"></use></svg></a>
+          <form th:action="@{/enseignants/delete}" method="post" data-confirmation="Supprimer cet enseignant et son compte ?">
+            <input type="hidden" name="id" th:value="${p.id}"/>
+            <input type="hidden" name="page" th:value="${pageCourante}"/>
+            <input type="hidden" name="motCle" th:value="${motCle}"/>
+            <button class="bouton-icone danger" type="submit" aria-label="Supprimer" title="Supprimer"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#supprimer'"></use></svg></button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div th:if="${pageEnseignants.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#enseignants'"></use></svg><p>Aucun résultat.</p></div></div>
+
+  <!-- navigation entre les pages, le mot clé est conservé -->
+  <ul class="nav nav-pills" th:if="${pages.length > 1}">
+    <li th:each="n : ${pages}" th:class="${n == pageCourante} ? 'active' : ''">
+      <a th:text="${n + 1}" th:href="@{/enseignants/index(page=${n}, motCle=${motCle})}"></a>
+    </li>
+  </ul>
+  </section>
+</div>
+</body>
+</html>

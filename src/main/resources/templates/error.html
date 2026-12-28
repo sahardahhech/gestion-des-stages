@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Erreur</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <section class="carte erreur">
+    <svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#verrou'"></use></svg>
+    <p class="code" th:text="${status}">500</p>
+    <h1 th:if="${messageErreur}" th:text="${messageErreur}"></h1>
+    <div th:unless="${messageErreur}" th:switch="${status}">
+      <h1 th:case="403">Cette page est réservée à un autre rôle.</h1>
+      <h1 th:case="404">Cette page n'existe pas.</h1>
+      <h1 th:case="400">La demande n'est pas valide.</h1>
+      <h1 th:case="*">Une erreur est survenue. Réessayez plus tard.</h1>
+    </div>
+    <a class="btn btn-primary" th:href="@{/accueil}">Retour au tableau de bord</a>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Mes étudiants</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete">
+    <div>
+      <h1>Mes étudiants</h1>
+      <p class="discret">Ouvrez un stage pour gérer les réunions, les observations et les étapes.</p>
+    </div>
+  </header>
+  <div th:unless="${etudiants.empty}" th:insert="~{fragments :: mesEtudiants(${etudiants})}"></div>
+  <section class="carte" th:if="${etudiants.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#etudiants'"></use></svg><p>Aucun étudiant ne vous est affecté pour le moment.</p></div></section>
+</div>
+</body>
+</html>

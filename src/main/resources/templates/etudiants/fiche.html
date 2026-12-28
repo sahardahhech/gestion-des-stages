@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche étudiant</title>
+<script defer="defer" src="../../static/js/graphiques.js" th:src="@{/js/graphiques.js}"></script>
+<script defer="defer" src="../../static/js/bureau.js" th:src="@{/js/bureau.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+<header class="entete">
+    <div>
+      <h1 th:text="${etudiant.nomComplet}"></h1>
+      <p><span th:text="${etudiant.filiere}"></span>, <span th:text="${etudiant.niveau}"></span></p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-default" th:href="@{/notifications/form(destinataire=${'personne-' + etudiant.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#cloche'"></use></svg>Notifier</a>
+      <a class="btn btn-default" th:href="@{/messages/index(conversation=${'personne-' + etudiant.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#message'"></use></svg>Écrire</a>
+      <a class="btn btn-primary" th:href="@{/etudiants/edit(id=${etudiant.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#modifier'"></use></svg>Modifier</a></div>
+  </header>
+
+  <div class="colonnes-suivi">
+    <div>
+      <section th:if="${stage != null}" th:insert="~{fragments :: presentation(${stage}, ${avancements}, ${etapes}, ${false})}" th:remove="tag"></section>
+      <section class="carte" th:if="${stage == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Pas encore de stage. <a th:href="@{/stages/form}">Créer un stage</a></p></div></section>
+    </div>
+    <div>
+      <section class="carte">
+        <h2>Informations</h2>
+        <dl class="fiche">
+          <dt>N° inscription</dt><dd th:text="${etudiant.numeroInscription}"></dd>
+          <dt>Email</dt><dd th:text="${etudiant.email}"></dd>
+          <dt>Encadrant</dt>
+          <dd><a th:if="${etudiant.encadrant != null}" th:href="@{/enseignants/fiche(id=${etudiant.encadrant.id})}" th:text="${etudiant.encadrant.nomComplet}"></a>
+            <a th:if="${etudiant.encadrant == null}" th:href="@{/etudiants/edit(id=${etudiant.id})}">Affecter un enseignant</a></dd>
+          <dt th:if="${stage != null}">Entreprise</dt>
+          <dd th:if="${stage != null}"><a th:href="@{/entreprises/fiche(id=${stage.entreprise.id})}" th:text="${stage.entreprise.raisonSociale}"></a></dd>
+        </dl>
+        <a class="btn btn-default" th:if="${stage != null}" th:href="@{/suivi/stage(id=${stage.id})}">Réunions, observations et livrables</a>
+      </section>
+      <section th:if="${stage != null}" th:insert="~{fragments :: calendrier(${stage}, ${false})}" th:remove="tag"></section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

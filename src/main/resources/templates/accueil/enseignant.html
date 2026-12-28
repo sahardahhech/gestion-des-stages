@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Tableau de bord</title>
+<script defer="defer" src="../../static/js/graphiques.js" th:src="@{/js/graphiques.js}"></script>
+<script defer="defer" src="../../static/js/bureau.js" th:src="@{/js/bureau.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete">
+    <div>
+      <h1>Bonjour, <span th:text="${@accesMetierImpl.nomCourant()}">Prénom Nom</span></h1>
+      <p>Choisissez un stage pour voir son avancement.</p>
+    </div>
+    <div class="entete-actions"><a class="btn btn-default" th:href="@{/notifications/form}">Envoyer une notification</a>
+      <a class="btn btn-primary" th:href="@{/suivi/mes-etudiants}">Mes étudiants</a></div>
+  </header>
+
+  <div class="bureau">
+    <div>
+      <section class="carte">
+        <h2>Stages suivis</h2>
+        <ul th:replace="~{fragments :: listeStages(${etudiants.![stage]})}"></ul>
+        <p class="discret" th:if="${etudiants.empty}">Aucun étudiant ne vous est affecté pour le moment.</p>
+      </section>
+      <section class="carte">
+        <h2>Prochaines réunions</h2>
+        <ul class="agenda" th:unless="${reunions.empty}">
+          <li th:each="r : ${reunions}">
+            <time><strong th:text="${#temporals.format(r.date, 'dd')}"></strong><span th:text="${#temporals.format(r.date, 'MM/yyyy')}"></span></time>
+            <div><strong th:text="${r.ordreDuJour}"></strong>
+              <small><span th:text="${#temporals.format(r.date, 'HH:mm')}"></span>, <span th:text="${r.lieu}"></span>, <a class="lien" th:href="@{/suivi/stage(id=${r.stage.id})}" th:text="${r.stage.etudiant.nomComplet}"></a></small></div>
+          </li>
+        </ul>
+        <div th:if="${reunions.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#calendrier'"></use></svg><p>Aucune réunion prévue.</p></div></div>
+      </section>
+    </div>
+    <div>
+      <!-- stage choisi dans la liste, affiché par bureau.js -->
+      <section class="carte detail" data-detail aria-live="polite" hidden="hidden"></section>
+      <section th:replace="~{fragments :: calendrier(${null}, ${true})}"></section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

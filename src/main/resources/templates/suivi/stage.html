@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Suivi du stage</title>
+<script defer="defer" src="../../static/js/graphiques.js" th:src="@{/js/graphiques.js}"></script>
+<script defer="defer" src="../../static/js/bureau.js" th:src="@{/js/bureau.js}"></script>
+</head>
+<body>
+<div layout:fragment="content">
+  <section class="carte" th:if="${stage == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Aucun stage ne vous est encore attribué. L'administration doit d'abord le créer.</p></div></section>
+
+  <div th:if="${stage != null}">
+  <section th:replace="~{fragments :: presentation(${stage}, ${avancements}, ${etapes}, ${false})}"></section>
+
+  <div class="colonnes-suivi">
+  <div>
+  <section class="carte">
+    <div class="carte-titre"><h2 id="avancements">Avancements</h2><a class="btn btn-default btn-sm" sec:authorize="hasRole('ETUDIANT')" th:href="@{/avancements/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Déclarer</a></div>
+    <div class="avance" th:each="x : ${avancements}">
+      <div><p class="texte" th:text="${x.description}"></p><small th:text="${#temporals.format(x.date, 'dd/MM/yyyy')}"></small></div>
+      <strong th:text="${x.pourcentage + ' %'}"></strong>
+    </div>
+    <div th:if="${avancements.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#avancement'"></use></svg><p>Aucun avancement déclaré.</p></div></div>
+  </section>
+  <section class="carte">
+    <div class="carte-titre"><h2 id="reunions">Réunions</h2><a class="btn btn-default btn-sm" sec:authorize="hasRole('ENSEIGNANT')" th:href="@{/reunions/form(stageId=${stage.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Nouvelle réunion</a></div>
+    <ul class="agenda" th:unless="${reunions.empty}">
+      <li th:each="x : ${reunions}">
+        <time><strong th:text="${#temporals.format(x.date, 'dd')}"></strong><span th:text="${#temporals.format(x.date, 'MM/yyyy')}"></span></time>
+        <div><strong class="texte" th:text="${x.ordreDuJour}"></strong>
+          <small><span th:text="${#temporals.format(x.date, 'HH:mm')}"></span>, <span th:text="${x.lieu}"></span></small>
+          <p class="texte" th:if="${!#strings.isEmpty(x.compteRendu)}" th:text="${x.compteRendu}"></p></div>
+        <div class="actions" sec:authorize="hasRole('ENSEIGNANT')">
+          <a class="bouton-icone" th:href="@{/reunions/edit(id=${x.id})}" aria-label="Modifier" title="Modifier"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#modifier'"></use></svg></a>
+          <form th:action="@{/reunions/delete}" method="post" data-confirmation="Supprimer cette réunion ?">
+            <input type="hidden" name="id" th:value="${x.id}"/>
+            <button class="bouton-icone danger" type="submit" aria-label="Supprimer" title="Supprimer"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#supprimer'"></use></svg></button>
+          </form>
+        </div>
+      </li>
+    </ul>
+    <div th:if="${reunions.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#calendrier'"></use></svg><p>Aucune réunion.</p></div></div>
+  </section>
+  <section class="carte">
+    <div class="carte-titre"><h2 id="livrables">Livrables</h2><a class="btn btn-default btn-sm" sec:authorize="hasRole('ETUDIANT')" th:href="@{/livrables/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Déposer</a></div>
+    <a class="livrable" target="_blank" rel="noopener noreferrer" th:each="x : ${livrables}" th:href="${x.lien}">
+      <svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#dossier'"></use></svg><span><strong th:text="${x.titre}"></strong><small class="texte" th:text="${x.description}"></small>
+        <small th:text="'Déposé le ' + ${#temporals.format(x.dateDepot, 'dd/MM/yyyy')}"></small></span><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#ouvrir'"></use></svg>
+    </a>
+    <div th:if="${livrables.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#livrable'"></use></svg><p>Aucun livrable déposé.</p></div></div>
+  </section>
+  </div>
+  <div>
+  <section th:replace="~{fragments :: calendrier(${stage}, ${false})}"></section>
+  <section class="carte">
+    <div class="carte-titre"><h2>Informations</h2></div>
+    <dl class="fiche">
+      <dt>Étudiant</dt><dd th:text="${stage.etudiant.nomComplet}"></dd>
+      <dt>Encadrant</dt>
+      <dd th:text="${stage.etudiant.encadrant != null} ? ${stage.etudiant.encadrant.nomComplet} : 'Non affecté'"></dd>
+      <dt>Entreprise</dt><dd th:text="${stage.entreprise.raisonSociale}"></dd>
+      <dt>Contact</dt><dd><span th:text="${stage.entreprise.email}"></span><br/><span th:text="${stage.entreprise.telephone}"></span></dd>
+      <dt th:if="${!#strings.isEmpty(stage.description)}">Description</dt>
+      <dd class="texte" th:if="${!#strings.isEmpty(stage.description)}" th:text="${stage.description}"></dd>
+    </dl>
+  </section>
+  <section class="carte">
+    <div class="carte-titre"><h2 id="observations">Observations</h2><a class="btn btn-default btn-sm" sec:authorize="hasRole('ENSEIGNANT')" th:href="@{/observations/form(stageId=${stage.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Ajouter</a></div>
+    <div class="remarque" th:each="x : ${observations}" th:classappend="${x.type.name()}">
+      <p class="texte" th:text="${x.contenu}"></p>
+      <small><strong th:text="${x.type.libelle}"></strong>, le <span th:text="${#temporals.format(x.date, 'dd/MM/yyyy')}"></span></small>
+    </div>
+    <div th:if="${observations.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#message'"></use></svg><p>Aucune observation.</p></div></div>
+  </section>
+  </div>
+  </div>
+  </div>
+</div>
+</body>
+</html>

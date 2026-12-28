@@ -1,0 +1,17 @@
+# Fichiers generes par Eclipse : ne jamais les versionner
+.project
+.classpath
+.settings/
+bin/
+
+# Sorties de build Maven
+target/
+
+# Bibliotheques de l'espace React (npm install)
+node_modules/
+
+# Environnement Docker local : secrets non versionnes
+.env
+
+# Editeur VS Code (projet sous Eclipse)
+.vscode/

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche l’enseignant</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <header class="entete"><h1 th:text="${enseignant.id == null} ? 'Nouvel enseignant' : 'Modifier l’enseignant'">Fiche l’enseignant</h1></header>
+    <form th:action="${enseignant.id == null} ? @{/enseignants/save} : @{/enseignants/update}" method="post" th:object="${enseignant}" class="carte formulaire">
+      <input type="hidden" th:field="*{id}"/>
+      <div class="form-group">
+        <label class="control-label" for="nom">Nom</label>
+        <input class="form-control" type="text" th:field="*{nom}"/>
+        <span class="text-danger" th:errors="*{nom}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="prenom">Prénom</label>
+        <input class="form-control" type="text" th:field="*{prenom}"/>
+        <span class="text-danger" th:errors="*{prenom}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="email">Email</label>
+        <input class="form-control" type="email" th:field="*{email}"/>
+        <span class="text-danger" th:errors="*{email}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="specialite">Spécialité</label>
+        <input class="form-control" type="text" th:field="*{specialite}"/>
+        <span class="text-danger" th:errors="*{specialite}"></span>
+      </div>
+      <div class="form-group">
+        <label class="control-label" for="grade">Grade</label>
+        <input class="form-control" type="text" th:field="*{grade}"/>
+        <span class="text-danger" th:errors="*{grade}"></span>
+      </div>
+      <fieldset class="large">
+        <legend>Compte de connexion</legend>
+        <div class="form-group">
+          <label class="control-label" for="user.username">Nom d'utilisateur</label>
+          <!-- clé du compte : non modifiable après la création -->
+          <input class="form-control" type="text" th:field="*{user.username}" autocomplete="off"
+                 th:readonly="${enseignant.id != null}"/>
+          <span class="text-danger" th:errors="*{user.username}"></span>
+        </div>
+        <div class="form-group">
+          <label class="control-label" for="user.password">Mot de passe</label>
+          <input class="form-control" type="password" th:field="*{user.password}" autocomplete="new-password"/>
+          <span class="help-block" th:if="${enseignant.id != null}">Laisser vide pour garder le mot de passe actuel.</span>
+          <span class="text-danger" th:errors="*{user.password}"></span>
+        </div>
+        <div class="checkbox">
+          <label><input type="checkbox" th:field="*{user.actived}"/> Compte actif</label>
+        </div>
+      </fieldset>
+      <div class="formulaire-actions">
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <a class="btn btn-default" th:href="@{/enseignants/index}">Annuler</a>
+      </div>
+    </form>
+</div>
+</body>
+</html>

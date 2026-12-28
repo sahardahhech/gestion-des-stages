@@ -1,0 +1,62 @@
+@startuml classes-controller-ssr
+!include style.iuml
+left to right direction
+hide empty members
+hide circle
+skinparam nodesep 12
+skinparam ranksep 150
+package "controller : @Controller" {
+  class AccueilController
+  class EtudiantController
+  class EnseignantController
+  class EntrepriseController
+  class StageController
+  class StatistiqueController
+  class SuiviController
+  class EtapeController
+  class ReunionController
+  class ObservationController
+  class AvancementController
+  class LivrableController
+  class MessagerieController
+  class NotificationController
+  class RechercheController
+}
+package "metier" {
+  interface IStatistiqueMetier
+  interface IEtudiantMetier
+  interface IStageMetier
+  interface ISuiviMetier
+  interface IEnseignantMetier
+  interface IEntrepriseMetier
+  interface IMessagerieMetier
+  interface INotificationMetier
+  interface IRechercheMetier
+}
+AccueilController ..> IStatistiqueMetier
+AccueilController ..> IEtudiantMetier
+AccueilController ..> IStageMetier
+AccueilController ..> ISuiviMetier
+EtudiantController ..> IEtudiantMetier
+EtudiantController ..> IEnseignantMetier
+EtudiantController ..> ISuiviMetier
+EnseignantController ..> IEnseignantMetier
+EntrepriseController ..> IEntrepriseMetier
+StageController ..> IStageMetier
+StageController ..> IEtudiantMetier
+StageController ..> IEntrepriseMetier
+StatistiqueController ..> IStatistiqueMetier
+SuiviController ..> IEtudiantMetier
+SuiviController ..> IStageMetier
+SuiviController ..> ISuiviMetier
+EtapeController ..> ISuiviMetier
+ReunionController ..> ISuiviMetier
+ReunionController ..> IStageMetier
+ObservationController ..> ISuiviMetier
+ObservationController ..> IStageMetier
+AvancementController ..> ISuiviMetier
+LivrableController ..> ISuiviMetier
+MessagerieController ..> IMessagerieMetier
+NotificationController ..> INotificationMetier
+RechercheController ..> IRechercheMetier
+@enduml

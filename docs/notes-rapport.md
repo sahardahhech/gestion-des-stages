@@ -232,11 +232,12 @@ s'adaptent au téléphone.
 | Fichier | Rôle |
 |---|---|
 | `Dockerfile` | étape 1 : Maven et Java 21 construisent le jar ; étape 2 : image finale avec le JRE et le jar seulement. L'image est plus légère et ne contient ni Maven ni le code source |
-| `docker-compose.yml` | démarre deux services : `db` (MySQL 8.4) et `app` (notre image) |
+| `docker-compose.yml` | démarre trois services : `db` (MySQL 8.4), `app` (notre image) et `nginx` (serveur web) |
+| `nginx/default.conf` | reverse proxy : Nginx reçoit les requêtes du navigateur et les transmet à `app` |
 | `.env` | utilisateur et mots de passe de la base. Il n'est pas envoyé sur GitHub ; `.env.example` sert de modèle |
 | `.dockerignore` | fichiers inutiles pour construire l'image |
 
-- **Réseau :** Compose crée un réseau privé. `app` joint la base avec le nom du service, `db`, sur le port 3306. Le port 8080 est ouvert sur la machine. Le port 3307 de la base est accessible depuis la machine seulement.
+- **Réseau :** Compose crée un réseau privé. `app` joint la base avec le nom du service, `db`, sur le port 3306. Le port 8080 de la machine mène à Nginx, qui transmet les requêtes à `app` ; `app` n'est pas accessible directement. Le port 3307 de la base est accessible depuis la machine seulement.
 - **Configuration :** `application.properties` lit `DB_URL`, `DB_USER` et `DB_PASSWORD`. Sans ces variables, il utilise XAMPP. Le même code sert donc dans Eclipse et dans Docker.
 - **Ordre de démarrage :** `healthcheck` interroge MySQL. Avec `depends_on: service_healthy`, `app` attend que la base réponde.
 - **Données :** le volume `mysql_data` garde la base quand les conteneurs sont supprimés.

@@ -44,7 +44,8 @@ docker compose ps
 
 Changer les mots de passe dans `.env` avant le premier démarrage. Le premier lancement télécharge les
 images et les dépendances, il faut donc une connexion Internet. Quand `docker compose ps` montre `db`
-avec `healthy` et `app` avec `Up`, ouvrir <http://localhost:8080>.
+avec `healthy`, `app` et `nginx` avec `Up`, ouvrir <http://localhost:8080>. Nginx reçoit les requêtes et
+les transmet à l'application.
 
 | Commande | Effet |
 |---|---|
@@ -59,6 +60,7 @@ visible sur le port **3307** de la machine.
 | Problème | Solution |
 |---|---|
 | `port is already allocated` (8080) | arrêter l'application dans Eclipse |
+| `502 Bad Gateway` | l'application démarre encore : attendre 20 secondes et recharger la page |
 | `Copier .env.example en .env` | le fichier `.env` manque |
 | `Cannot connect to the Docker daemon`, ou erreur `dockerDesktopLinuxEngine` | démarrer Docker Desktop |
 | `Access denied` après un changement de `.env` | les mots de passe sont enregistrés au premier démarrage : remettre les anciens, ou `docker compose down -v` (efface la base) |

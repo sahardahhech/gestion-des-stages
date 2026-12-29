@@ -19,6 +19,7 @@ import spring.stages.model.Entreprise;
 import spring.stages.model.Etape;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
+import spring.stages.model.StatutEtape;
 import spring.stages.model.StatutStage;
 import spring.stages.model.TypeNotification;
 import spring.stages.repository.EntrepriseRepository;
@@ -108,8 +109,13 @@ public class StageMetierImpl implements IStageMetier {
         Entreprise entreprise = trouverEntreprise(stage.getEntreprise());
         existant.setSujet(stage.getSujet());
         existant.setDescription(stage.getDescription());
+        boolean datesChangees = !stage.getDateDebut().equals(existant.getDateDebut())
+                || !stage.getDateFin().equals(existant.getDateFin());
         existant.setDateDebut(stage.getDateDebut());
         existant.setDateFin(stage.getDateFin());
+        if (datesChangees) {
+            recalculerEcheances(existant);
+        }
         if (stage.getStatut() != null && stage.getStatut() != existant.getStatut()) {
             existant.setStatut(stage.getStatut());
             String statut = stage.getStatut().getLibelle().toLowerCase();
@@ -189,13 +195,26 @@ public class StageMetierImpl implements IStageMetier {
                 .orElseThrow(() -> new DonneeInvalideException("entreprise.id", "Entreprise inconnue"));
     }
 
-    // les échéances sont réparties entre le début et la fin du stage
     private void ajouterEtapesParDefaut(Stage stage) {
-        long duree = ChronoUnit.DAYS.between(stage.getDateDebut(), stage.getDateFin());
         for (int i = 1; i <= ETAPES.length; i++) {
-            LocalDate echeance = stage.getDateDebut().plusDays(duree * i / ETAPES.length);
-            stage.getEtapes().add(new Etape(ETAPES[i - 1], i, echeance, stage));
+            stage.getEtapes().add(new Etape(ETAPES[i - 1], i, echeance(stage, i, ETAPES.length), stage));
         }
+    }
+
+    // une étape déjà validée garde son échéance
+    private void recalculerEcheances(Stage stage) {
+        int nombre = stage.getEtapes().size();
+        for (Etape etape : stage.getEtapes()) {
+            if (etape.getStatut() == StatutEtape.EN_ATTENTE) {
+                etape.setEcheance(echeance(stage, etape.getOrdre(), nombre));
+            }
+        }
+    }
+
+    // les échéances sont réparties entre le début et la fin du stage
+    private LocalDate echeance(Stage stage, int ordre, int nombre) {
+        long duree = ChronoUnit.DAYS.between(stage.getDateDebut(), stage.getDateFin());
+        return stage.getDateDebut().plusDays(duree * ordre / nombre);
     }
 
     @Override

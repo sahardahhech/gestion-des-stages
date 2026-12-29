@@ -19,6 +19,7 @@ import spring.stages.model.Entreprise;
 import spring.stages.model.Etape;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
+import spring.stages.model.StatutEtape;
 import spring.stages.model.StatutStage;
 import spring.stages.model.TypeNotification;
 import spring.stages.repository.EntrepriseRepository;
@@ -110,6 +111,7 @@ public class StageMetierImpl implements IStageMetier {
         existant.setDescription(stage.getDescription());
         existant.setDateDebut(stage.getDateDebut());
         existant.setDateFin(stage.getDateFin());
+        recalculerEcheances(existant);
         if (stage.getStatut() != null && stage.getStatut() != existant.getStatut()) {
             existant.setStatut(stage.getStatut());
             String statut = stage.getStatut().getLibelle().toLowerCase();
@@ -195,6 +197,16 @@ public class StageMetierImpl implements IStageMetier {
         for (int i = 1; i <= ETAPES.length; i++) {
             LocalDate echeance = stage.getDateDebut().plusDays(duree * i / ETAPES.length);
             stage.getEtapes().add(new Etape(ETAPES[i - 1], i, echeance, stage));
+        }
+    }
+
+    // une étape déjà validée garde son échéance
+    private void recalculerEcheances(Stage stage) {
+        long duree = ChronoUnit.DAYS.between(stage.getDateDebut(), stage.getDateFin());
+        for (Etape etape : stage.getEtapes()) {
+            if (etape.getStatut() == StatutEtape.EN_ATTENTE) {
+                etape.setEcheance(stage.getDateDebut().plusDays(duree * etape.getOrdre() / ETAPES.length));
+            }
         }
     }
 

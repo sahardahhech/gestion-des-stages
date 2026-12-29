@@ -23,7 +23,7 @@
 
   <div class="colonnes-suivi">
     <div>
-      <section th:if="${stage != null}" th:insert="~{fragments :: presentation(${stage}, ${avancements}, ${etapes}, ${false})}" th:remove="tag"></section>
+      <section th:if="${stage != null}" th:insert="~{fragments :: presentation(${stage}, ${etapes}, ${false})}" th:remove="tag"></section>
       <section class="carte" th:if="${stage == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Pas encore de stage. <a th:href="@{/stages/form}">Créer un stage</a></p></div></section>
     </div>
     <div>

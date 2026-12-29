@@ -33,7 +33,7 @@ public class AvancementController {
 
     @InitBinder("avancement")
     public void champsAutorises(WebDataBinder binder) {
-        binder.setAllowedFields("date", "description", "pourcentage");
+        binder.setAllowedFields("date", "description");
     }
 
     @GetMapping("/form")

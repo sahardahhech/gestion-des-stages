@@ -60,7 +60,6 @@ public class AccueilController {
         model.addAttribute("stage", stage);
         if (stage != null) {
             model.addAttribute("etapes", suiviMetier.etapes(stage.getId()));
-            model.addAttribute("avancements", suiviMetier.avancements(stage.getId()));
             model.addAttribute("observations", suiviMetier.observations(stage.getId()));
             model.addAttribute("reunions", suiviMetier.prochainesReunionsEtudiant());
         }

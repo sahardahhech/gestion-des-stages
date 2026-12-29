@@ -122,7 +122,7 @@ public class RechercheMetierImpl implements IRechercheMetier {
         stage.getObservations().forEach(o -> liste.add(new ResultatDTO(o.getType().getLibelle(), o.getContenu(),
                 o.getDate().format(DATE), page + "#observations")));
         stage.getAvancements().forEach(a -> liste.add(new ResultatDTO("Avancement", a.getDescription(),
-                a.getPourcentage() + " %, " + a.getDate().format(DATE), page + "#avancements")));
+                a.getDate().format(DATE), page + "#avancements")));
         return liste;
     }
 

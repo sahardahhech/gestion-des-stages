@@ -121,7 +121,7 @@ public class DonneesDemo implements CommandLineRunner {
                 "Parfait. Préparez aussi une courte démonstration pour la revue.");
         notificationMetier.notifierEtudiant(stage, TypeNotification.MESSAGE, "Nouveau message de Karim Ben Salah");
         notificationMetier.notifierEncadrant(stage, TypeNotification.AVANCEMENT,
-                "Amine Gharbi a déclaré 35 % d'avancement");
+                "Amine Gharbi a déclaré un avancement : Diagrammes UML terminés");
     }
 
     private void ajouterMessage(Stage stage, User auteur, LocalDateTime date, boolean lu, String contenu) {
@@ -144,8 +144,8 @@ public class DonneesDemo implements CommandLineRunner {
                 "Bon démarrage, le besoin est bien compris.", jour.minusDays(12), stage));
         stage.getObservations().add(new Observation(TypeObservation.RECOMMANDATION,
                 "Commencer les tests dès les premières fonctionnalités.", jour.minusDays(5), stage));
-        stage.getAvancements().add(new Avancement(jour.minusDays(14), "Cahier des charges rédigé", 15, stage));
-        stage.getAvancements().add(new Avancement(jour.minusDays(3), "Diagrammes UML terminés", 35, stage));
+        stage.getAvancements().add(new Avancement(jour.minusDays(14), "Cahier des charges rédigé", 0, stage));
+        stage.getAvancements().add(new Avancement(jour.minusDays(3), "Diagrammes UML terminés", 20, stage));
         stage.getLivrables().add(new Livrable("Cahier des charges", "Version validée",
                 "https://example.com/cahier-des-charges.pdf", jour.minusDays(13), stage));
     }

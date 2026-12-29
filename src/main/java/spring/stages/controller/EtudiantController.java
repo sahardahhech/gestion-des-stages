@@ -79,7 +79,6 @@ public class EtudiantController {
         if (stage != null) {
             model.addAttribute("stage", stage);
             model.addAttribute("etapes", suiviMetier.etapes(stage.getId()));
-            model.addAttribute("avancements", suiviMetier.avancements(stage.getId()));
         }
         return "etudiants/fiche";
     }

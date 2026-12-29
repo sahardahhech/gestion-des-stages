@@ -42,6 +42,9 @@ public class StageDTO {
 
     private String encadrantNom;
 
+    // calculé à partir des étapes validées, jamais modifié par le navigateur
+    private int pourcentage;
+
     public StageDTO() {
         super();
     }
@@ -132,5 +135,13 @@ public class StageDTO {
 
     public void setEncadrantNom(String encadrantNom) {
         this.encadrantNom = encadrantNom;
+    }
+
+    public int getPourcentage() {
+        return pourcentage;
+    }
+
+    public void setPourcentage(int pourcentage) {
+        this.pourcentage = pourcentage;
     }
 }

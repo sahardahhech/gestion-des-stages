@@ -257,9 +257,9 @@ public class SuiviMetierImpl implements ISuiviMetier {
     public Avancement ajouterAvancement(Avancement avancement) {
         Stage stage = stageDeLEtudiant();
         Avancement nouveau = avancementRepository.save(new Avancement(avancement.getDate(),
-                avancement.getDescription(), avancement.getPourcentage(), stage));
+                avancement.getDescription(), stage.getPourcentage(), stage));
         notificationMetier.notifierEncadrant(stage, TypeNotification.AVANCEMENT,
-                stage.getEtudiant().getNomComplet() + " a déclaré " + nouveau.getPourcentage() + " % d'avancement");
+                stage.getEtudiant().getNomComplet() + " a déclaré un avancement : " + nouveau.getDescription());
         return nouveau;
     }
 
@@ -346,7 +346,7 @@ public class SuiviMetierImpl implements ISuiviMetier {
     @Override
     public AvancementDTO ajouterAvancementDTO(AvancementDTO dto) {
         return toDTO(ajouterAvancement(
-                new Avancement(dto.getDate(), dto.getDescription(), dto.getPourcentage(), null)));
+                new Avancement(dto.getDate(), dto.getDescription(), null, null)));
     }
 
     @Override

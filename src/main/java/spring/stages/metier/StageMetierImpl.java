@@ -244,6 +244,7 @@ public class StageMetierImpl implements IStageMetier {
         dto.setDateDebut(e.getDateDebut());
         dto.setDateFin(e.getDateFin());
         dto.setStatut(e.getStatut());
+        dto.setPourcentage(e.getPourcentage());
         dto.setEtudiantId(e.getEtudiant().getId());
         dto.setEtudiantNom(e.getEtudiant().getNomComplet());
         dto.setEntrepriseId(e.getEntreprise().getId());

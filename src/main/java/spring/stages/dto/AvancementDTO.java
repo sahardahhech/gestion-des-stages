@@ -2,8 +2,6 @@ package spring.stages.dto;
 
 import java.time.LocalDate;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -24,9 +22,7 @@ public class AvancementDTO {
     @Size(max = 1000, message = "1000 caractères au maximum")
     private String description;
 
-    @NotNull(message = "Le pourcentage est obligatoire")
-    @Min(value = 0, message = "Entre 0 et 100")
-    @Max(value = 100, message = "Entre 0 et 100")
+    // calculé par le serveur : une valeur envoyée par le navigateur est ignorée
     private Integer pourcentage;
 
     public AvancementDTO() {

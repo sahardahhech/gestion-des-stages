@@ -209,6 +209,20 @@ class ReglesMetierTest {
                 stageMetier.monStage().getId(), new Observation(TypeObservation.OBSERVATION, "x", null, null)));
     }
 
+    @Test
+    @WithMockUser(username = "enseignant1", roles = "ENSEIGNANT")
+    void lePourcentageSuitLesEtapesValidees() {
+        Stage stage = etudiant("etudiant1").getStage();
+        assertEquals(20, stage.getPourcentage());
+        suiviMetier.validerEtape(etapeEnAttente("etudiant1").getId());
+        assertEquals(40, stage.getPourcentage());
+        assertEquals(40, stageMetier.consulterDTO(stage.getId()).getPourcentage());
+        stage.getEtapes().forEach(e -> suiviMetier.validerEtape(e.getId()));
+        assertEquals(100, stage.getPourcentage());
+        // un stage sans étape ne provoque pas de division par zéro
+        assertEquals(0, new Stage().getPourcentage());
+    }
+
     private Etape etapeEnAttente(String username) {
         return etudiant(username).getStage().getEtapes().stream()
                 .filter(e -> e.getStatut() == StatutEtape.EN_ATTENTE).findFirst().orElseThrow();

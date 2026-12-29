@@ -56,6 +56,9 @@ suffisamment simple à présenter et à justifier dans le rapport.
   L'espace étudiant reste en JavaScript simple, comme dans le cours.
 - **H-15 — Calendrier.** L'administrateur et l'enseignant voient les stages en
   cours ; l'étudiant voit les dates de son propre stage.
+- **H-16 — Pourcentage calculé.** L'étudiant décrit son travail, mais ne choisit
+  pas de pourcentage : c'est la part des étapes validées par l'encadrant. Avec
+  cinq étapes, chacune vaut 20 %.
 
 ## Adaptations du cours (listées aussi dans le steering)
 

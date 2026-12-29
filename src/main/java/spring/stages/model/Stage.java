@@ -231,7 +231,7 @@ public class Stage implements Serializable {
         this.notifications = notifications;
     }
 
-    // ----- valeurs calculées à partir des dates (rien n'est enregistré en base)
+    // ----- valeurs calculées à partir des dates et des étapes (rien n'est enregistré en base)
 
     public long getDuree() {
         return ChronoUnit.DAYS.between(dateDebut, dateFin) + 1;
@@ -247,6 +247,15 @@ public class Stage implements Serializable {
     // part de la période déjà passée, de 0 à 100
     public long getTempsEcoule() {
         return Math.round((getDuree() - getJoursRestants()) * 100.0 / getDuree());
+    }
+
+    // travail réalisé : part des étapes validées par l'encadrant, de 0 à 100
+    public int getPourcentage() {
+        if (etapes.isEmpty()) {
+            return 0;
+        }
+        long validees = etapes.stream().filter(e -> e.getStatut() == StatutEtape.VALIDEE).count();
+        return (int) (validees * 100 / etapes.size());
     }
 
     @Override

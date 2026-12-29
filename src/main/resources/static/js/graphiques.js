@@ -89,7 +89,11 @@ function dessinerPoints(zone, stats) {
 
 // <div data-courbe="id du stage" data-debut="2026-10-01" data-fin="2027-01-31"></div>
 async function dessinerCourbe(zone) {
-  const avancements = (await appelApi("GET", "/stages/" + zone.dataset.courbe + "/avancements")).reverse();
+  const etapes = await appelApi("GET", "/stages/" + zone.dataset.courbe + "/etapes");
+  // chaque étape validée fait monter la courbe de la même hauteur
+  const validees = etapes.filter((e) => e.dateValidation)
+      .sort((a, b) => a.dateValidation.localeCompare(b.dateValidation))
+      .map((e, i) => ({ date: e.dateValidation, libelle: e.libelle, pourcentage: Math.floor((i + 1) * 100 / etapes.length) }));
   const debut = Date.parse(zone.dataset.debut);
   const fin = Date.parse(zone.dataset.fin);
   const largeur = zone.clientWidth || 600; // une unité du dessin = un pixel
@@ -108,12 +112,12 @@ async function dessinerCourbe(zone) {
   });
   ecrireTexte(50, 212, formaterDate(zone.dataset.debut), "start");
   ecrireTexte(droite, 212, formaterDate(zone.dataset.fin), "end");
-  const points = [[50, y(0)], ...avancements.map((a) => [x(a.date), y(a.pourcentage)])];
+  const points = [[50, y(0)], ...validees.map((e) => [x(e.date), y(e.pourcentage)])];
   const [dernierX, dernierY] = points.at(-1);
-  // ce qui reste à faire, du dernier avancement jusqu'à la fin du stage
+  // ce qui reste à faire, de la dernière étape validée jusqu'à la fin du stage
   svg.append(creerSvg("line", { x1: dernierX, y1: dernierY, x2: droite, y2: y(100), class: "reste" }));
   svg.append(creerSvg("circle", { cx: droite, cy: y(100), r: 5, class: "arrivee" }));
-  if (avancements.length > 0) {
+  if (validees.length > 0) {
     // courbe arrondie : chaque morceau part et arrive à l'horizontale
     const trace = points.slice(1).reduce((chemin, [px, py], i) => {
       const [avantX, avantY] = points[i];
@@ -122,15 +126,15 @@ async function dessinerCourbe(zone) {
     }, "M50 " + y(0));
     svg.append(creerSvg("path", { d: trace + "V" + y(0) + "H50Z", class: "surface" }));
     svg.append(creerSvg("path", { d: trace, class: "trait", pathLength: 1 }));
-    avancements.forEach((a) => {
-      const point = creerSvg("circle", { cx: x(a.date), cy: y(a.pourcentage), r: 6 });
-      point.dataset.bulle = formaterDate(a.date) + " : " + a.pourcentage + " %, " + a.description;
+    validees.forEach((e) => {
+      const point = creerSvg("circle", { cx: x(e.date), cy: y(e.pourcentage), r: 6 });
+      point.dataset.bulle = formaterDate(e.date) + " : " + e.pourcentage + " %, " + e.libelle;
       ajouterBulle(point);
       svg.append(point);
     });
   }
   zone.replaceChildren(svg, creer("ul", "legende", "", [
-    creer("li", "", "", [creer("i", "legende-trait"), creer("span", "", "Avancement déclaré")]),
+    creer("li", "", "", [creer("i", "legende-trait"), creer("span", "", "Étapes validées")]),
     creer("li", "", "", [creer("i", "legende-reste"), creer("span", "", "Reste à faire avant la soutenance")])
   ]));
 }

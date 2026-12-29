@@ -17,8 +17,8 @@ async function afficherDetail(lien) {
   const url = "/stages/" + lien.dataset.stage;
   liensStages.forEach((autre) => autre.removeAttribute("aria-current"));
   lien.setAttribute("aria-current", "true");
-  const [stage, etapes, avancements] = await Promise.all(
-      [url, url + "/etapes", url + "/avancements"].map((adresse) => appelApi("GET", adresse)));
+  const [stage, etapes] = await Promise.all(
+      [url, url + "/etapes"].map((adresse) => appelApi("GET", adresse)));
   if (!lien.hasAttribute("aria-current")) {
     return; // un autre stage a été choisi pendant le chargement
   }
@@ -35,8 +35,7 @@ async function afficherDetail(lien) {
       creer("p", "discret", stage.etudiantNom + " chez " + stage.entrepriseNom
           + (stage.encadrantNom ? ", avec " + stage.encadrantNom : "")),
       creer("div", "grand-chiffre", "", [
-        // le plus récent avancement est le premier de la liste
-        creer("strong", "", (avancements.length > 0 ? avancements[0].pourcentage : 0) + " %"),
+        creer("strong", "", stage.pourcentage + " %"),
         creer("small", "", "du travail réalisé, " + (restants > 0 ? restants + " jours restants" : "période terminée"))]),
       courbe,
       creer("ol", "frise", "", etapes.map((e) => creer("li", e.statut, "", [

@@ -5,8 +5,8 @@
 <ul class="liste-stages" th:fragment="listeStages(stages)">
   <li th:each="s : ${stages}" th:if="${s != null}">
     <a th:href="@{/suivi/stage(id=${s.id})}" th:class="${s.statut.name()}"
-       th:attr="data-stage=${s.id}, data-restants=${s.joursRestants}" th:with="fait=${s.avancements.empty ? 0 : s.avancements[0].pourcentage}">
-      <!-- anneau : dernier avancement déclaré par l'étudiant -->
+       th:attr="data-stage=${s.id}, data-restants=${s.joursRestants}" th:with="fait=${s.pourcentage}">
+      <!-- anneau : part des étapes validées -->
       <svg class="anneau" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="20"/>
         <circle class="fait" th:if="${fait > 0}" cx="23" cy="23" r="20" pathLength="100" th:attr="stroke-dasharray=${fait + ' 100'}"/>
         <text x="23" y="27.5" th:text="${fait}"></text></svg>
@@ -20,9 +20,9 @@
   <li class="carte" th:each="e : ${etudiants}">
     <div class="personne"><span class="avatar" th:text="${#strings.substring(e.prenom, 0, 1) + #strings.substring(e.nom, 0, 1)}"></span>
       <span><strong th:text="${e.nomComplet}"></strong><small th:text="${e.email}"></small></span></div>
-    <th:block th:if="${e.stage != null}" th:with="avancements=${e.stage.avancements}">
+    <th:block th:if="${e.stage != null}">
       <h2 th:text="${e.stage.sujet}"></h2>
-      <div class="grand-chiffre"><strong th:text="${(avancements.empty ? 0 : avancements[0].pourcentage) + ' %'}"></strong>
+      <div class="grand-chiffre"><strong th:text="${e.stage.pourcentage + ' %'}"></strong>
         <small th:text="'réalisé, ' + ${e.stage.joursRestants > 0 ? e.stage.joursRestants + ' jours restants' : 'période terminée'}"></small></div>
       <div class="mini-frise" aria-hidden="true"><i th:each="x : ${e.stage.etapes}" th:class="${x.statut.name()}"></i></div>
       <a class="btn btn-default" th:href="@{/suivi/stage(id=${e.stage.id})}">Suivre le stage</a>
@@ -32,7 +32,7 @@
 </ul>
 
 <!-- présentation d'un stage : sujet, avancement, courbe et étapes -->
-<section class="carte" th:fragment="presentation(stage, avancements, etapes, actions)" th:attr="data-stage=${stage.id}">
+<section class="carte" th:fragment="presentation(stage, etapes, actions)" th:attr="data-stage=${stage.id}">
   <div class="presentation">
     <div>
       <span class="pastille" th:classappend="${stage.statut.name()}" th:text="${stage.statut.libelle}"></span>
@@ -49,7 +49,7 @@
         <a class="btn btn-default" th:href="@{/livrables/form}">Déposer un livrable</a></div>
     </div>
     <div>
-      <div class="grand-chiffre"><strong><span data-compteur th:text="${avancements.empty ? 0 : avancements[0].pourcentage}">0</span> %</strong>
+      <div class="grand-chiffre"><strong><span data-compteur th:text="${stage.pourcentage}">0</span> %</strong>
         <small>du travail réalisé</small></div>
       <div class="reperes">
         <div><strong data-compteur th:text="${stage.joursRestants}">0</strong><small th:text="'jours restants sur ' + ${stage.duree}"></small></div>

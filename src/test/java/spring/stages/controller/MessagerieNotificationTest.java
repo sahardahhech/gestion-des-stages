@@ -170,8 +170,8 @@ class MessagerieNotificationTest {
                 .andExpect(jsonPath("$[0].type").value("REUNION"))
                 .andExpect(jsonPath("$[0].texte").value("Nouvelle réunion le 02/05/2030 à 10:00, Salle 4"));
 
-        formulaire(post("/avancements/save").param("date", "2026-01-05").param("description", "Test")
-                .param("pourcentage", "60"), ETUDIANT1);
+        formulaire(post("/avancements/save").param("date", "2026-01-05").param("description", "Test"),
+                ETUDIANT1);
         verifierNombres(ENSEIGNANT1, 1, 0);
 
         // dernière étape validée : l'administrateur est prévenu

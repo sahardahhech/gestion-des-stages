@@ -15,7 +15,7 @@
   <section class="carte" th:if="${stage == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Aucun stage ne vous est encore attribué. L'administration doit d'abord le créer.</p></div></section>
   <div class="colonnes-suivi" th:if="${stage != null}">
     <div>
-      <section th:replace="~{fragments :: presentation(${stage}, ${avancements}, ${etapes}, ${true})}"></section>
+      <section th:replace="~{fragments :: presentation(${stage}, ${etapes}, ${true})}"></section>
       <section th:replace="~{fragments :: calendrier(${stage}, ${true})}"></section>
     </div>
     <div>

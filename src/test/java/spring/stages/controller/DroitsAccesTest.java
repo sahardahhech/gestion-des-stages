@@ -42,7 +42,7 @@ class DroitsAccesTest {
     private static final RequestPostProcessor ENSEIGNANT1 = user("enseignant1").roles("ENSEIGNANT");
     private static final RequestPostProcessor ETUDIANT1 = user("etudiant1").roles("ETUDIANT");
     private static final String AVANCEMENT =
-            "{\"date\":\"2026-01-05\",\"description\":\"Test\",\"pourcentage\":%d}";
+            "{\"date\":\"2026-01-05\",\"description\":\"%s\",\"pourcentage\":90}";
 
     @Autowired
     private MockMvc mvc;
@@ -159,12 +159,14 @@ class DroitsAccesTest {
     void ecritureParLApiEtJetonCsrf() throws Exception {
         String url = "/api/mon-stage/avancements";
         mvc.perform(post(url).with(ETUDIANT1).contentType(MediaType.APPLICATION_JSON)
-                .content(AVANCEMENT.formatted(50))).andExpect(status().isForbidden());
+                .content(AVANCEMENT.formatted("Test"))).andExpect(status().isForbidden());
         mvc.perform(post(url).with(ETUDIANT1).with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON)
-                .content(AVANCEMENT.formatted(50))).andExpect(status().isCreated());
+                .content(AVANCEMENT.formatted("Test"))).andExpect(status().isCreated())
+                // une étape validée sur cinq : le 90 envoyé par le navigateur est ignoré
+                .andExpect(jsonPath("$.pourcentage").value(20));
         mvc.perform(post(url).with(ETUDIANT1).with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON)
-                .content(AVANCEMENT.formatted(150))).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0]").value("pourcentage : Entre 0 et 100"));
+                .content(AVANCEMENT.formatted(""))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0]").value("description : La description est obligatoire"));
     }
 
     @Test

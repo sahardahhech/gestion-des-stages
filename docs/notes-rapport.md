@@ -196,11 +196,11 @@ s'adaptent au téléphone.
 
 ### Interface
 
-- `js/bureau.js` : pages d'accueil. La liste des stages est faite par le serveur ; au clic, le stage choisi est lu avec `GET /api/stages/{id}`, `/etapes` et `/avancements`, sans recharger la page. Le calendrier lit `/api/evenements` : débuts, fins, étapes et réunions des stages en cours.
-- `js/graphiques.js` : courbe d'avancement d'un stage, complétée par un trait pointillé qui montre ce qui reste à faire jusqu'à la fin du stage.
+- `js/bureau.js` : pages d'accueil. La liste des stages est faite par le serveur ; au clic, le stage choisi est lu avec `GET /api/stages/{id}` et `/etapes`, sans recharger la page. Le calendrier lit `/api/evenements` : débuts, fins, étapes et réunions des stages en cours.
+- `js/graphiques.js` : courbe d'avancement d'un stage, qui monte à chaque étape validée, complétée par un trait pointillé qui montre ce qui reste à faire jusqu'à la fin du stage.
 - `js/recherche.js` : barre de recherche de toutes les pages. Les résultats de `/api/recherche` s'affichent pendant la saisie ; Entrée ouvre `/recherche`, ou directement la fiche si le nom est complet. L'administrateur cherche dans toutes les données, l'enseignant dans ses étudiants et leurs stages, l'étudiant dans son propre stage. Les droits sont ceux de l'API.
 - `js/interface.js` : lien actif du menu, confirmations et chiffres animés.
-- `Stage` calcule `duree`, `joursRestants` et `tempsEcoule` à partir des dates. Rien n'est ajouté en base.
+- `Stage` calcule `duree`, `joursRestants` et `tempsEcoule` à partir des dates, et `pourcentage` à partir des étapes validées. Rien n'est ajouté en base.
 - `templates/fragments.html` : blocs réutilisés par plusieurs pages avec `th:fragment`.
 
 ## 5. Collaboration et intégration
@@ -214,7 +214,7 @@ s'adaptent au téléphone.
 | Classe de test | Ce qu'elle vérifie |
 |---|---|
 | `PersistanceTest` (6 tests) | héritage, cascades, contraintes, recherches, comptages |
-| `ReglesMetierTest` (13 tests) | calcul du temps écoulé, échéances après un changement de dates, statistiques après un changement de statut, filtres de recherche, un seul stage, dates, doublons, mots de passe, droits sur les données |
+| `ReglesMetierTest` (14 tests) | calcul du temps écoulé, pourcentage selon les étapes validées, échéances après un changement de dates, statistiques après un changement de statut, filtres de recherche, un seul stage, dates, doublons, mots de passe, droits sur les données |
 | `DroitsAccesTest` (55 tests) | connexion, rôles sur les pages et l'API, recherche, calendrier, CSRF, codes HTTP |
 | `MessagerieNotificationTest` (9 tests) | première page publique, messages lus et non lus, conversations privées, échanges avec l'administration, destinataires des notifications, suppression d'un compte |
 | `GestionStagesApplicationTests` (1 test) | classe de démarrage |
@@ -225,7 +225,7 @@ s'adaptent au téléphone.
 ### Stratégie de tests
 
 - Les tests de persistance utilisent `@DataJpaTest`. Les tests des règles et des droits démarrent toute l'application. Tous utilisent une base H2 en mémoire : ils ne touchent pas à la base MySQL.
-- Résultat attendu : 84 tests, 0 échec, avec `mvn test`.
+- Résultat attendu : 85 tests, 0 échec, avec `mvn test`.
 
 ### Configuration Docker
 

@@ -4,7 +4,7 @@ import Reunions from "./Reunions.jsx";
 import Observations from "./Observations.jsx";
 import { appelApi, dessinerCourbe, formaterDate, notifier, STATUTS } from "./outils.js";
 
-const PARTIES = ["etapes", "reunions", "observations", "avancements", "livrables"];
+const PARTIES = ["etapes", "reunions", "observations", "livrables"];
 
 export default function DetailStage({ etudiant }) {
   const stage = etudiant.stage;
@@ -33,6 +33,9 @@ export default function DetailStage({ etudiant }) {
   if (!suivi) {
     return <section className="carte"><p className="discret" role="status">Chargement…</p></section>;
   }
+  // même calcul que le serveur, refait ici quand l'enseignant valide une étape
+  const validees = suivi.etapes.filter((e) => e.statut === "VALIDEE").length;
+  const pourcentage = suivi.etapes.length === 0 ? 0 : Math.floor(validees * 100 / suivi.etapes.length);
   return (
     <div>
       <section className="carte">
@@ -45,11 +48,10 @@ export default function DetailStage({ etudiant }) {
               <a className="btn btn-default" href={"../messages/index?conversation=stage-" + stage.id}>Écrire à l'étudiant</a>
             </div>
           </div>
-          {/* le plus récent avancement est le premier de la liste */}
-          <div className="grand-chiffre"><strong>{suivi.avancements[0]?.pourcentage ?? 0} %</strong>
+          <div className="grand-chiffre"><strong>{pourcentage} %</strong>
             <small>du travail réalisé</small></div>
         </div>
-        <Courbe stage={stage} />
+        <Courbe stage={stage} etapes={suivi.etapes} />
         <Etapes etapes={suivi.etapes} recharger={() => recharger("etapes")} />
       </section>
       <div className="deux-colonnes">
@@ -71,10 +73,10 @@ export default function DetailStage({ etudiant }) {
 }
 
 // Courbe d'avancement dessinée par graphiques.js dans un élément que React ne modifie pas.
-function Courbe({ stage }) {
+function Courbe({ stage, etapes }) {
   const zone = useRef(null);
   useEffect(() => {
     dessinerCourbe(zone.current).catch((erreur) => notifier(erreur.message, false));
-  }, [stage]);
+  }, [stage, etapes]);
   return <div ref={zone} className="courbe" data-courbe={stage.id} data-debut={stage.dateDebut} data-fin={stage.dateFin} />;
 }

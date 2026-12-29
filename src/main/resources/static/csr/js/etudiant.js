@@ -17,8 +17,9 @@ async function chargerStage() {
   ecrire("statut", STATUTS[stage.statut]);
   document.getElementById("statut").classList.add(stage.statut);
   ecrire("description", stage.description);
+  ecrire("pourcentage", stage.pourcentage + " %");
   document.getElementById("espace").hidden = false;
-  await Promise.all([chargerObservations(), chargerAvancements(), chargerLivrables()]);
+  await Promise.all([chargerObservations(), chargerAvancements(), chargerLivrables(), dessinerCourbe(courbe)]);
 }
 
 async function chargerObservations() {
@@ -31,14 +32,9 @@ async function chargerObservations() {
 
 async function chargerAvancements() {
   const liste = await appelApi("GET", "/stages/" + stageId + "/avancements");
-  // le plus récent est le premier de la liste
-  const dernier = liste.length > 0 ? liste[0].pourcentage : 0;
-  ecrire("pourcentage", dernier + " %");
   remplir("avancements", liste.map((a) => creer("div", "avance", "", [
-    creer("div", "", "", [creer("p", "texte", a.description), creer("small", "", formaterDate(a.date))]),
-    creer("strong", "", a.pourcentage + " %")
+    creer("div", "", "", [creer("p", "texte", a.description), creer("small", "", formaterDate(a.date))])
   ])), "Aucun avancement déclaré.");
-  await dessinerCourbe(document.getElementById("courbe"));
 }
 
 async function chargerLivrables() {
@@ -86,8 +82,7 @@ function brancherFormulaire(id, url, lireDonnees, recharger, message) {
 
 brancherFormulaire("formAvancement", "/mon-stage/avancements", () => ({
   date: valeur("avDate"),
-  description: valeur("avDescription"),
-  pourcentage: Number(valeur("avPourcentage"))
+  description: valeur("avDescription")
 }), chargerAvancements, "Avancement enregistré");
 
 brancherFormulaire("formLivrable", "/mon-stage/livrables", () => ({

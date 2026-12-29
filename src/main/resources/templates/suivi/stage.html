@@ -14,7 +14,7 @@
   <section class="carte" th:if="${stage == null}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#stages'"></use></svg><p>Aucun stage ne vous est encore attribué. L'administration doit d'abord le créer.</p></div></section>
 
   <div th:if="${stage != null}">
-  <section th:replace="~{fragments :: presentation(${stage}, ${avancements}, ${etapes}, ${false})}"></section>
+  <section th:replace="~{fragments :: presentation(${stage}, ${etapes}, ${false})}"></section>
 
   <div class="colonnes-suivi">
   <div>
@@ -22,7 +22,6 @@
     <div class="carte-titre"><h2 id="avancements">Avancements</h2><a class="btn btn-default btn-sm" sec:authorize="hasRole('ETUDIANT')" th:href="@{/avancements/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#plus'"></use></svg>Déclarer</a></div>
     <div class="avance" th:each="x : ${avancements}">
       <div><p class="texte" th:text="${x.description}"></p><small th:text="${#temporals.format(x.date, 'dd/MM/yyyy')}"></small></div>
-      <strong th:text="${x.pourcentage + ' %'}"></strong>
     </div>
     <div th:if="${avancements.empty}"><div class="vide"><svg class="icone" aria-hidden="true"><use th:href="@{/img/icones.svg} + '#avancement'"></use></svg><p>Aucun avancement déclaré.</p></div></div>
   </section>

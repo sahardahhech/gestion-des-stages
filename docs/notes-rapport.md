@@ -214,7 +214,7 @@ s'adaptent au téléphone.
 | Classe de test | Ce qu'elle vérifie |
 |---|---|
 | `PersistanceTest` (6 tests) | héritage, cascades, contraintes, recherches, comptages |
-| `ReglesMetierTest` (12 tests) | calcul du temps écoulé, statistiques après un changement de statut, filtres de recherche, un seul stage, dates, doublons, mots de passe, droits sur les données |
+| `ReglesMetierTest` (13 tests) | calcul du temps écoulé, échéances après un changement de dates, statistiques après un changement de statut, filtres de recherche, un seul stage, dates, doublons, mots de passe, droits sur les données |
 | `DroitsAccesTest` (55 tests) | connexion, rôles sur les pages et l'API, recherche, calendrier, CSRF, codes HTTP |
 | `MessagerieNotificationTest` (9 tests) | première page publique, messages lus et non lus, conversations privées, échanges avec l'administration, destinataires des notifications, suppression d'un compte |
 | `GestionStagesApplicationTests` (1 test) | classe de démarrage |
@@ -225,7 +225,7 @@ s'adaptent au téléphone.
 ### Stratégie de tests
 
 - Les tests de persistance utilisent `@DataJpaTest`. Les tests des règles et des droits démarrent toute l'application. Tous utilisent une base H2 en mémoire : ils ne touchent pas à la base MySQL.
-- Résultat attendu : 83 tests, 0 échec, avec `mvn test`.
+- Résultat attendu : 0 échec, avec `mvn test`.
 
 ### Configuration Docker
 

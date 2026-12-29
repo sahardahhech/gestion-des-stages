@@ -1,0 +1,37 @@
+name: Vérification
+
+# lancé pour chaque Pull Request, puis après chaque fusion dans main
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests Maven
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # base H2 en mémoire : MySQL n'est pas nécessaire
+      - run: mvn -B test
+
+  docker:
+    name: Démarrage avec Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up --build -d
+      - name: Attendre la page de connexion
+        run: curl --fail --silent --show-error --output /dev/null --retry 30 --retry-delay 3 --retry-all-errors http://localhost:8080/login
+      - name: Journal de l'application en cas d'échec
+        if: failure()
+        run: docker compose logs

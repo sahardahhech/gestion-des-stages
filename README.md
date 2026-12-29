@@ -68,6 +68,10 @@ visible sur le port **3307** de la machine.
 `mvn test`, ou dans Eclipse `Run As > JUnit Test`. Les tests utilisent une base H2 en mémoire :
 XAMPP n'est pas nécessaire.
 
+Sur GitHub, le fichier `.github/workflows/verification.yml` lance ces tests à chaque Pull Request, puis
+démarre l'application avec Docker Compose et ouvre la page de connexion. Le résultat s'affiche en bas de
+la Pull Request, avant la fusion.
+
 ## Organisation du code
 
 | Package `spring.stages` | Rôle |

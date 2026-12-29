@@ -32,6 +32,7 @@ suffisamment simple à présenter et à justifier dans le rapport.
 - **H-7 — Étapes créées automatiquement.** Le sujet dit que l'enseignant valide
   les étapes, sans dire qui les crée. Chaque nouveau stage reçoit donc cinq
   étapes par défaut, dont les échéances sont réparties entre le début et la fin.
+  Si les dates du stage changent, les étapes non validées sont réparties à nouveau.
 - **H-8 — Suppressions refusées.** Une entreprise qui a des stages et un
   enseignant qui encadre des étudiants ne peuvent pas être supprimés (message
   clair en SSR, code 409 en REST). Supprimer un étudiant supprime son compte,

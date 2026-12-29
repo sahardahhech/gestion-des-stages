@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -123,6 +124,24 @@ class ReglesMetierTest {
         assertEquals(StatutStage.EN_ATTENTE, stage.getStatut());
         assertEquals(5, stage.getEtapes().size());
         assertTrue(stage.getEtapes().stream().noneMatch(e -> e.getEcheance().isAfter(stage.getDateFin())));
+    }
+
+    @Test
+    void changerLesDatesDecaleLesEtapesNonValidees() {
+        Long id = stageMetier.creer(saisie(etudiant("etudiant3"), "2026-01-01", "2026-06-01")).getId();
+        Etape premiere = stageMetier.consulter(id).getEtapes().iterator().next();
+        premiere.setStatut(StatutEtape.VALIDEE);
+        LocalDate echeanceValidee = premiere.getEcheance();
+
+        StageDTO saisi = stageMetier.consulterDTO(id);
+        saisi.setDateDebut(LocalDate.parse("2026-02-01"));
+        saisi.setDateFin(LocalDate.parse("2026-02-11"));
+        stageMetier.modifierDTO(id, saisi);
+
+        // 10 jours pour 5 étapes : une étape tous les 2 jours, sauf la première, déjà validée
+        assertEquals(List.of(echeanceValidee, LocalDate.parse("2026-02-05"), LocalDate.parse("2026-02-07"),
+                LocalDate.parse("2026-02-09"), LocalDate.parse("2026-02-11")),
+                stageMetier.consulter(id).getEtapes().stream().map(Etape::getEcheance).toList());
     }
 
     @Test
